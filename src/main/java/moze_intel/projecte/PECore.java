@@ -187,7 +187,11 @@ public class PECore implements ModInitializer {
 		}
 	}
 
-	private static void updateEmcMapping(MinecraftServer server) {
+	/**
+	 * Rebuilds the whole EMC map from the current custom_emc.json and pushes the result to every player. Public so the setemc/removeemc/resetemc commands can apply
+	 * their edit immediately instead of telling the user to run /reload.
+	 */
+	public static void updateEmcMapping(MinecraftServer server) {
 		long start = System.currentTimeMillis();
 		//Clear the cached created tags
 		AbstractNSSTag.clearCreatedTags();

@@ -1,5 +1,29 @@
 # 更新日志
 
+## 1.0.2 — 自定义价格修复 + Trinkets 饰品栏
+
+### 修复
+
+- **`/projecte setemc` 完全失效**，三条独立原因：
+  - 客户端注册了名为 `projecte` 的根命令（`DumpMissingEmc`）。Fabric 会把客户端命令注册进与服务端同一棵树，并先跑客户端那一半，所以根节点 `projecte` 被客户端独占总住，服务端的所有子命令（`setemc` / `removeemc` / `resetemc` …）全部落到 `dispatcherUnknownArgument`。现在客户端命令改用独立根名，不再与服务端争夺 `projecte`。
+  - `pregenerated_emc.json` 一旦可读就会短路所有 mapper，导致 `custom_emc.json` 里的自定义值被丢弃。现在检测到自定义条目时跳过 pregen 快照。
+  - 数据包默认的 `#forge:gems/diamond` 等标签 EMC（`CustomConversionMapper`）后于 `CustomEMCMapper` 执行，覆盖了玩家显式写的值。现在 `CustomEMCMapper` 以 `priority = -1000` 最后执行，玩家显式值优先。
+- 改价后**无需 `/reload`**：`setemc` / `removeemc` / `resetemc` 现在当场 flush `custom_emc.json` 并重建 EMC 表，同步给所有在线玩家。
+- 命令权限放开：`setemc` / `removeemc` / `resetemc` 改为 `LEVEL_ALL`，单人存档无 OP 也能用（该值只影响本地存档）。
+
+### 新增
+
+- **Trinkets 饰品栏支持**（可选依赖，未安装则无影响）。19 件饰品按 5 个槽位注册：
+  - `chest/necklace`：永恒之潮护符、火山护符、修复护符、生命宝石、灵魂宝石、身体宝石
+  - `chest/klein_star`：克莱因之星 6 级（专属槽位与贴图）
+  - `legs/belt`：修复护符、时间之表
+  - `hand/ring` 与 `offhand/ring`：大天使之戒、黑洞指环、永恒密度宝石、点火环、飓风之戒、虚空戒指、零度戒指
+- Trinkets 槽位放行依赖 `data/trinkets/tags/items/<group>/<slot>.json` 二级路径（Trinkets 的 `trinkets:tag` 谓词按 `group + "/" + name` 拼标签 ID），8 个数据文件已随包提供。
+
+### 移除
+
+- 删除 `data/projecte/curios/**`（Curios 格式的槽位数据，Trinkets 不识别，留着只会产生误导）。
+
 ## 1.0.1 — 首个公开版本
 
 Minecraft 1.20.1 / Fabric。首个公开版本命名为 **等价交换：重生（ProjectE: Rebirth）**，用于与官方 Forge 版区分。

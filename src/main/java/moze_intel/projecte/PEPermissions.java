@@ -14,9 +14,11 @@ public class PEPermissions {
 	//Commands
 	public static final CommandPermissionNode COMMAND = new CommandPermissionNode(Commands.LEVEL_ALL);
 
-	public static final CommandPermissionNode COMMAND_REMOVE_EMC = new CommandPermissionNode(Commands.LEVEL_GAMEMASTERS);
-	public static final CommandPermissionNode COMMAND_RESET_EMC = new CommandPermissionNode(Commands.LEVEL_GAMEMASTERS);
-	public static final CommandPermissionNode COMMAND_SET_EMC = new CommandPermissionNode(Commands.LEVEL_GAMEMASTERS);
+	//EMC editing is deliberately open to everyone: singleplayer worlds run without an op list, and the
+	//value only affects the local save. Servers that want to lock it down can deny the vanilla node.
+	public static final CommandPermissionNode COMMAND_REMOVE_EMC = new CommandPermissionNode(Commands.LEVEL_ALL);
+	public static final CommandPermissionNode COMMAND_RESET_EMC = new CommandPermissionNode(Commands.LEVEL_ALL);
+	public static final CommandPermissionNode COMMAND_SET_EMC = new CommandPermissionNode(Commands.LEVEL_ALL);
 	public static final CommandPermissionNode COMMAND_SHOW_BAG = new CommandPermissionNode(Commands.LEVEL_GAMEMASTERS);
 	public static final CommandPermissionNode COMMAND_EMC = new CommandPermissionNode(Commands.LEVEL_GAMEMASTERS);
 	public static final CommandPermissionNode COMMAND_EMC_ADD = new CommandPermissionNode(Commands.LEVEL_GAMEMASTERS);

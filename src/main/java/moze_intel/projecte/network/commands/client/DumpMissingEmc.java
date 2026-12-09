@@ -1,6 +1,6 @@
 package moze_intel.projecte.network.commands.client;
 
-import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.HashSet;
 import java.util.Optional;
@@ -25,8 +25,9 @@ import moze_intel.projecte.platform.registry.ForgeRegistries;
 
 public class DumpMissingEmc {
 
-	public static ArgumentBuilder<FabricClientCommandSource, ?> register(CommandBuildContext context) {
-		return ClientCommandManager.literal("dumpmissingemc")
+	public static LiteralArgumentBuilder<FabricClientCommandSource> register(CommandBuildContext context) {
+		//Client-side root must differ from the server's "projecte" root, otherwise Fabric eats /projecte <server subcommand>.
+		return ClientCommandManager.literal("pedumpmissingemc")
 				.executes(DumpMissingEmc::execute);
 	}
 

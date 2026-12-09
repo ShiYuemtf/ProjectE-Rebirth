@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "slots": [
+    "chest/necklace",
+    "chest/klein_star",
+    "legs/belt",
+    "hand/ring",
+    "offhand/ring"
+  ],
+  "entities": [
+    "minecraft:player"
+  ]
+}

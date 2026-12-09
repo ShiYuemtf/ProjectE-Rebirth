@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import moze_intel.projecte.PECore;
 import moze_intel.projecte.PEPermissions;
 import moze_intel.projecte.config.CustomEMCParser;
 import moze_intel.projecte.network.commands.argument.NSSItemArgument;
@@ -32,8 +33,9 @@ public class RemoveEmcCMD {
 	private static int removeEmc(CommandContext<CommandSourceStack> ctx, NSSItemResult stack) {
 		String toRemove = stack.getStringRepresentation();
 		CustomEMCParser.addToFile(toRemove, 0);
+		CustomEMCParser.flush();
+		PECore.updateEmcMapping(ctx.getSource().getServer());
 		ctx.getSource().sendSuccess(() -> PELang.COMMAND_REMOVE_SUCCESS.translate(toRemove), true);
-		ctx.getSource().sendSuccess(PELang.RELOAD_NOTICE::translate, true);
 		return Command.SINGLE_SUCCESS;
 	}
 

@@ -5,7 +5,6 @@ import moze_intel.projecte.capability.CapabilityHelper;
 import moze_intel.projecte.gameObjs.entity.EntitySWRGProjectile;
 import moze_intel.projecte.gameObjs.sound.MovingSoundSWRG;
 import moze_intel.projecte.network.commands.client.DumpMissingEmc;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
@@ -46,9 +45,9 @@ public class ClientEvents {
 	}
 
 	private static void registerClientCommands(CommandDispatcher<FabricClientCommandSource> dispatcher, CommandBuildContext context) {
-		//Note: We can use projecte as the base command here as it will merge the trees properly
-		dispatcher.register(ClientCommandManager.literal("projecte")
-				.then(DumpMissingEmc.register(context))
-		);
+		//Fabric registers client commands in the same dispatcher as the server tree and runs the client half first, only forwarding
+		//dispatcherUnknownCommand / dispatcherParseException. A client-side "projecte" root therefore swallowed every server subcommand
+		//(/projecte setemc ...) as dispatcherUnknownArgument, so client commands must use their own distinct root names.
+		dispatcher.register(DumpMissingEmc.register(context));
 	}
 }

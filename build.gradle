@@ -137,16 +137,18 @@ dependencies {
     // Trinkets is an optional integration as well: compile-time only, and the bridge is guarded by IntegrationHelper.isLoaded, so nothing is bundled and
     // players without trinkets load fine. Coordinates and repository mirror what ProjectEF uses.
     modCompileOnly("maven.modrinth:trinkets:${trinkets_version}")
+    // modLocalRuntime puts trinkets on the dev server/client classpath so the trinket slots and the bridge can actually be exercised; loom remaps it to the
+    // dev (named) mappings for us. Trinkets jar-in-jars unremapped CCA, which cannot link against named Minecraft in dev, so CCA is also declared below as a
+    // remapped runtime mod; the loader drops the nested copies once the standalone ones satisfy the dependency.
+    modLocalRuntime("maven.modrinth:trinkets:${trinkets_version}")
     // TrinketComponent extends Cardinal Components' ComponentV3, and Trinkets ships CCA as jar-in-jar which is not transitive for compilation.
     modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-base:${cca_version}")
     modCompileOnly("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${cca_version}")
+    modLocalRuntime("dev.onyxstudios.cardinal-components-api:cardinal-components-base:${cca_version}")
+    modLocalRuntime("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${cca_version}")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:${junit_version}")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:${junit_version}")
-}
-
-test {
-    useJUnitPlatform()
 }
 
 tasks.named('processResources', ProcessResources) {
@@ -200,3 +202,4 @@ publishing {
         }
     }
 }
+

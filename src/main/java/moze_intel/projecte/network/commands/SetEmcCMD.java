@@ -4,6 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import moze_intel.projecte.PECore;
 import moze_intel.projecte.PEPermissions;
 import moze_intel.projecte.config.CustomEMCParser;
 import moze_intel.projecte.network.commands.argument.NSSItemArgument;
@@ -28,8 +29,10 @@ public class SetEmcCMD {
 	private static int setEmc(CommandContext<CommandSourceStack> ctx, NSSItemResult stack, long emc) {
 		String toSet = stack.getStringRepresentation();
 		CustomEMCParser.addToFile(toSet, emc);
+		//Persist and recompute right away, so the new value is usable without a /reload.
+		CustomEMCParser.flush();
+		PECore.updateEmcMapping(ctx.getSource().getServer());
 		ctx.getSource().sendSuccess(() -> PELang.COMMAND_SET_SUCCESS.translate(toSet, emc), true);
-		ctx.getSource().sendSuccess(PELang.RELOAD_NOTICE::translate, true);
 		return Command.SINGLE_SUCCESS;
 	}
 }

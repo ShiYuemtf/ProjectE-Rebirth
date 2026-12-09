@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "order": -768,
+  "amount": 1,
+  "icon": "projecte:gui/slots/klein_star",
+  "validator_predicates": ["trinkets:tag"]
+}

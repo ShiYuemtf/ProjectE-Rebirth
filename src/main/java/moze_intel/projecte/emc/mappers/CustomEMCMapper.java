@@ -12,7 +12,11 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 
-@EMCMapper
+//priority is a NEGATIVE number on purpose: AnnotationHelper sorts mappers in reverse priority order, so a low priority runs last.
+//setValueBefore is a plain map.put, meaning the last mapper to touch an entry wins. The datapack defaults (CustomConversionMapper) set #forge:gems/diamond
+//to 8192 and expand that tag onto every member item, which silently clobbered anything the player wrote in custom_emc.json. Running last makes the
+//player's explicit values win, which is what /projecte setemc promises.
+@EMCMapper(priority = -1000)
 public class CustomEMCMapper implements IEMCMapper<NormalizedSimpleStack, Long> {
 
 	@Override

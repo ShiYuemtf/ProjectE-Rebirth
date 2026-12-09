@@ -34,7 +34,8 @@
     "minecraft": "${minecraft_version}"
   },
   "suggests": {
-    "jei": "*"
+    "jei": "*",
+    "trinkets": "*"
   },
   "custom": {
     "projecte:emc_mappers": [

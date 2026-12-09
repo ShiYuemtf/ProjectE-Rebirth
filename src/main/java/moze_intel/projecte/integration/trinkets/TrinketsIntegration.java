@@ -37,6 +37,7 @@ public final class TrinketsIntegration {
 		register(PEItems.VOLCANITE_AMULET.get());
 		register(PEItems.REPAIR_TALISMAN.get());
 		register(PEItems.GEM_OF_ETERNAL_DENSITY.get());
+		register(PEItems.WATCH_OF_FLOWING_TIME.get());
 		//All six Klein Star tiers
 		register(PEItems.KLEIN_STAR_EIN.get());
 		register(PEItems.KLEIN_STAR_ZWEI.get());

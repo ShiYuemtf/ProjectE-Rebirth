@@ -3,6 +3,7 @@ package moze_intel.projecte.network.commands;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import moze_intel.projecte.PECore;
 import moze_intel.projecte.PEPermissions;
 import moze_intel.projecte.config.CustomEMCParser;
 import moze_intel.projecte.network.commands.argument.NSSItemArgument;
@@ -26,8 +27,9 @@ public class ResetEmcCMD {
 	private static int resetEmc(CommandContext<CommandSourceStack> ctx, NSSItemResult stack) {
 		String toReset = stack.getStringRepresentation();
 		if (CustomEMCParser.removeFromFile(toReset)) {
+			CustomEMCParser.flush();
+			PECore.updateEmcMapping(ctx.getSource().getServer());
 			ctx.getSource().sendSuccess(() -> PELang.COMMAND_RESET_SUCCESS.translate(toReset), true);
-			ctx.getSource().sendSuccess(PELang.RELOAD_NOTICE::translate, true);
 			return Command.SINGLE_SUCCESS;
 		}
 		throw new CommandRuntimeException(PELang.COMMAND_INVALID_ITEM.translate(toReset));

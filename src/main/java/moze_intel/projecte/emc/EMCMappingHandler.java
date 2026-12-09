@@ -23,6 +23,7 @@ import moze_intel.projecte.api.mapper.generator.IValueGenerator;
 import moze_intel.projecte.api.nss.NSSItem;
 import moze_intel.projecte.api.nss.NormalizedSimpleStack;
 import moze_intel.projecte.capability.CapabilityHelper;
+import moze_intel.projecte.config.CustomEMCParser;
 import moze_intel.projecte.config.ProjectEConfig;
 import moze_intel.projecte.emc.arithmetic.HiddenBigFractionArithmetic;
 import moze_intel.projecte.emc.collector.DumpToFileCollector;
@@ -106,8 +107,15 @@ public final class EMCMappingHandler {
 		}
 
 		File pregeneratedEmcFile = Paths.get("config", PECore.MODNAME, "pregenerated_emc.json").toFile();
+		//Custom EMC entries (setemc/removeemc) must always win over a pregenerated snapshot. Reading the snapshot short-circuits every mapper, which
+		// silently turned /projecte setemc into a no-op whenever an old pregenerated_emc.json was lying around.
+		boolean hasCustomEntries = CustomEMCParser.currentEntries != null && !CustomEMCParser.currentEntries.entries.isEmpty();
+		if (hasCustomEntries && shouldUsePregenerated) {
+			PECore.debugLog("Skipping pregenerated EMC file: custom EMC entries exist");
+		}
 		Map<NormalizedSimpleStack, Long> graphMapperValues;
-		if (shouldUsePregenerated && pregeneratedEmcFile.canRead() && PregeneratedEMC.tryRead(pregeneratedEmcFile, graphMapperValues = new HashMap<>())) {
+		if (!hasCustomEntries && shouldUsePregenerated && pregeneratedEmcFile.canRead()
+			&& PregeneratedEMC.tryRead(pregeneratedEmcFile, graphMapperValues = new HashMap<>())) {
 			PECore.LOGGER.info("Loaded {} values from pregenerated EMC File", graphMapperValues.size());
 		} else {
 			SimpleGraphMapper.setLogFoundExploits(logFoundExploits);

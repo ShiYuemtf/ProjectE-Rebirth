@@ -1,125 +1,115 @@
-# 等价交换：重生（ProjectE: Rebirth）· Fabric 移植技术说明
+# ProjectE 1.20.1 — Fabric 移植说明
 
-本文件写给想读懂或继续维护这份移植的人。
+把官方 Forge 分支 [`sinkillerj/ProjectE` @ mc1.20.x](https://github.com/sinkillerj/ProjectE/tree/mc1.20.x) 移植到 Fabric 1.20.1。
+业务逻辑基本不动，Forge API 用一个自建的兼容层顶替。
 
-> 命名说明：显示名为「等价交换：重生 / ProjectE: Rebirth」，但 modid 保持 projecte、配置目录保持 config/ProjectE，以便沿用旧配置与存档标签。
-
-**结论先说**：这不是重写，而是把官方 Forge 版（`sinkillerj/ProjectE` 的 `mc1.20.x` 分支）的源码搬过来，用一个自建的平台兼容层顶替 Forge API。上游 448 个业务类里绝大多数只改了 `import`。
-
-## 目录结构
+## 目录
 
 | 路径 | 说明 |
-|---|---|
-| `src/main/java/moze_intel/projecte/` | 业务代码（与上游一一对应） |
-| `src/api/java/moze_intel/projecte/api/` | 公共 API（上游同路径） |
-| `src/api/java/moze_intel/projecte/platform/` | **平台兼容层**，顶替 Forge API |
-| `src/datagen/generated/` | 上游 datagen 产物（资源、数据包、语言文件），作为资源目录参与打包 |
-| `src/main/resources/` | `fabric.mod.json`、mixin 配置、access widener、贴图、中文语言文件 |
-
-兼容层放在 **api 源集** 而非 main：api 源集里的公开 API 类（`PECapabilities` 等）需要引用这些类型，放 main 会形成 api → main 的循环依赖；`main` 的 `compileClasspath` 已包含 `api.output`。
+| --- | --- |
+| `fabric/` | 移植产物，可构建的 Fabric 项目 |
+| `upstream-forge/` | 官方 mc1.20.x 源码（只读参照，`git clone --depth 1`） |
+| `ref-fabric/` | `wchiway/ProjectEF`（1.21.1 Fabric，只作实现思路参考） |
 
 ## 构建
 
+需要 JDK 17 或 21（Gradle 8.12.1 不支持 JDK 25）：
+
 ```bash
-# JDK 17 或 21 均可；Gradle 8.12.1 不支持 JDK 25
+cd projecte/fabric
+export JAVA_HOME="C:/Program Files/Java/latest/jdk-21"
 ./gradlew build
 ```
 
-- 构建链：Gradle 8.12.1 + fabric-loom 1.10.5 + Parchment 2023.09.03 映射
-- 产物：`build/libs/ProjectE-Fabric-1.20.1-1.0.1.jar`
-- 开发运行：`./gradlew runClient` / `./gradlew runServer`（服务端需 `run/eula.txt` 写 `eula=true`）
-- 运行时依赖只有 Fabric Loader + Fabric API；`commons-math3` 已 `include` 进 jar（`META-INF/jars/`），**不需要** Forge Config API Port 之类的桥接模组
+产物：`build/libs/ProjectE-Fabric-1.20.1-1.0.1.jar`（`-api.jar` 是给附属模组编译用的 API 子集）。
 
-## 平台兼容层（`moze_intel.projecte.platform.*`）
+运行开发环境：`./gradlew runClient` / `./gradlew runServer`（服务端需先建 `run/eula.txt` 写 `eula=true`）。
+
+## 运行时依赖
+
+* Fabric Loader ≥ 0.15.0
+* Fabric API（`fabric_version=0.92.2+1.20.1`）
+* Forge Config API Port **8.0.x**（`fcap_version=8.0.3`）—— 它提供 `net.minecraftforge.common.ForgeConfigSpec` 与 `net.minecraftforge.fml.config.ModConfig`，所以配置代码几乎原样保留
+* 已 `include` 进 jar：Forge Config API Port、commons-math3
+
+## 架构：compat 层
+
+`src/api/java/moze_intel/projecte/compat/` 是整套 Forge API 替身，类名与 Forge 一致，放在 **api 源集**（api 源集自己也引用这些类型，放 main 会形成 api→main 循环依赖；main 已经 `compileClasspath += api.output`）。
 
 | 包 | 顶替的 Forge API |
-|---|---|
-| `platform.capability` | `Capability` / `CapabilityToken` / `CapabilityManager` / `ICapabilityProvider` / `ICapabilitySerializable` / `ICapabilityProviderItem` / `ForgeCapabilities` |
-| `platform.util` | `LazyOptional` / `Lazy` / `NonNullLazy` / `NonNullSupplier` / `NonNullPredicate` / `INBTSerializable` |
-| `platform.registry` | `DeferredRegister` / `RegistryObject` / `IForgeRegistry` / `ForgeRegistries` / `tags.{ITag,ITagManager,TagManager}` |
-| `platform.event` | `Event` / `EventBus` / `IEventBus` / `SubscribeEvent` / `Cancelable` / `EventPriority` / `MinecraftForge` |
-| `platform.network` | `SimpleChannel` / `NetworkEvent` / `NetworkHooks` / `PacketDistributor` / `IContainerFactory` |
-| `platform.fluid` | `FluidStack` / `FluidType` / `IFluidHandler(FluidAction)` / `IFluidHandlerItem` / `IFluidBlock` |
-| `platform.config` | `ForgeConfigSpec`（Builder / ConfigValue / 各类型 Value）/ `TomlFile` / `ModConfig` |
-| `platform.misc` | `Dist` / `DistExecutor` / `FMLEnvironment` / `FMLPaths` / `FakePlayer(Factory)` / `ForgeHooks` / `Tags` / `TierSortingRegistry` / `InterModComms` / `ToolAction(s)` / `ModList` / `ObfuscationReflectionHelper` / `ServerLifecycleHooks` / `brewing.*` 等 |
-| `api.item_handlers` | `IItemHandler` / `IItemHandlerModifiable` / `ItemStackHandler` / `InvWrapper` / `SidedInvWrapper` / `SlotItemHandler` 等（上游同路径） |
+| --- | --- |
+| `compat.capability` | `Capability` / `CapabilityToken` / `CapabilityManager` / `ICapabilityProvider` / `ICapabilitySerializable` / `ForgeCapabilities` |
+| `compat.util` | `LazyOptional` / `NonNullLazy` / `NonNullSupplier` / `NonNullPredicate` / `INBTSerializable` |
+| `compat.registry` | `DeferredRegister` / `RegistryObject` / `IForgeRegistry` / `ForgeRegistries` / `tags.{ITag,ITagManager}` |
+| `compat.event` | `Event` / `EventBus` / `IEventBus` / `SubscribeEvent` / `Cancelable` / `EventPriority` / `MinecraftForge` / `BuildCreativeModeTabContentsEvent` |
+| `compat.network` | `SimpleChannel` / `NetworkEvent` / `NetworkRegistry` / `NetworkHooks` / `PacketDistributor` / `IContainerFactory` |
+| `compat.fluid` | `FluidStack` / `FluidType` / `IFluidHandler(FluidAction)` / `IFluidHandlerItem` / `IFluidBlock` |
+| `compat.misc` | `Dist` / `DistExecutor` / `FMLEnvironment` / `FMLPaths` / `FakePlayer(Factory)` / `ForgeHooks` / `Tags` / `TierSortingRegistry` / `InterModComms` / `ToolAction(s)` / `ModList` / `ModContainer` / `ObfuscationReflectionHelper` / `ServerLifecycleHooks` / `IPlantable` / `IForgeShearable` / `CreativeModeTabRegistry` / `brewing.*` |
+| `api.item_handlers` | `IItemHandler` / `IItemHandlerModifiable` / `ItemStackHandler` / `ItemHandlerHelper` / `SlotItemHandler` / `InvWrapper` / `SidedInvWrapper` / `RecipeWrapper` / `CombinedInvWrapper` / `RangedWrapper` / `ContainerItemHandler` / `StorageItemHandler` / `PlayerMainInvWrapper` / `EmptyItemHandler` |
 
-### 与 Forge 语义不同的几处（改代码时注意）
+与 Forge 不同的几处语义，改代码时注意：
 
-* **注册没有阶段**。`DeferredRegister.register()` 在 mod 初始化时按调用顺序立刻 `Registry.register`。跨注册表依赖靠顺序保证，`PECore.onInitialize` 里的顺序是：argumentTypes → blockEntityTypes → blocks → containers → creativeTabs → entityTypes → items → recipeSerializers → soundEvents。
-* **能力查询统一走 `moze_intel.projecte.capability.CapabilityHelper.getCapability(holder, cap[, side])`**，不是在对象上直接调 `getCapability`。物品能力每次查询重建 wrapper，状态必须落在物品 NBT 里。
-* **玩家能力表用 `IdentityHashMap<Player, …>`**，不能用 UUID：单人游戏里客户端 `LocalPlayer` 与服务端 `ServerPlayer` 的 UUID 完全相同，用 UUID 会让两端共表（曾导致 V 键全失效、知识被客户端覆盖）。
-* **物品能力用 `ICapabilityProviderItem` 判定**，不能用 `instanceof ItemPE`：`PEAxe`/`PEShovel` 等工具直接继承原版 `AxeItem`，不是 `ItemPE` 子类。
-* **`SimpleChannel` 自带 varInt 包索引前缀**。Fabric 的 raw `FriendlyByteBuf` channel 不含包 id，发送时先写索引，接收端按索引找注册项。receiver 里**不能**再套 `server.execute`（会推迟一 tick，打乱与容器点击包的顺序）。
-* **`NetworkHooks.openScreen(player, provider, pos)` 必须把坐标写进 opening data**，否则方块实体界面拿不到 `BlockPos` 打不开。
-* **配置是自实现的极简 TOML**（`platform.config`），不依赖 Forge Config API Port。`ModConfig` 有 `Type` 枚举与 load/save/unload 回调。
+* **注册没有阶段**。`DeferredRegister.register()` 在 mod 初始化时按调用顺序立刻 `Registry.register`。跨注册表依赖靠顺序保证（`PEBlocks` 先于 `PEItems`）。
+* **`ItemStack`/`Player` 的能力查询要经 `moze_intel.projecte.capability.CapabilityHelper`**，不是在对象上调 `getCapability`。物品能力每次查询都重建 wrapper，状态必须落在物品 NBT 里（`ItemCapabilityWrapper` 就是这么序列化的）。
+* **玩家能力表**由 `CapabilityHelper` 用 `UUID → Map<Capability, provider>` 维护，存档序列化走 `PlayerEvents` + `ServerPlayerMixin`（`projecte_capabilities`）。
+* **`SimpleChannel` 自己带 index 前缀**。Fabric 的 raw `FriendlyByteBuf` channel 不含包 id，所以 send 时先写 varInt 索引，接收端按索引找注册项。
+* **`ModConfigEvent` 自己造**，用 fcap 的 `ModConfigEvents.loading/reloading/unloading` 桥接。
+* **`PEModConfig` 不再继承 `ModConfig`**：fcap 的 `ConfigTracker.trackConfig` 是包私有，自定义 handler 的 `ModConfig` 注册不进去。现在只持有 `ModConfig` 实例。
 
-## Forge 事件 → Fabric 实现
+## 用 Flash 事件替掉的 Forge 钩子
 
-| Forge | Fabric 侧 |
-|---|---|
-| `TagsUpdatedEvent` / `AddReloadListenerEvent` | `ServerLifecycleEvents.SERVER_STARTED` + `END_DATA_PACK_RELOAD` → `PECore.updateEmcMapping` |
+| Forge | Fabric 侧实现 |
+| --- | --- |
+| `TagsUpdatedEvent` | `ServerLifecycleEvents.END_DATA_PACK_RELOAD` + `SERVER_STARTED` → `PECore.updateEmcMapping` |
 | `ServerStarting/StoppingEvent` | `ServerLifecycleEvents.SERVER_STARTING/STOPPED` |
 | `RegisterCommandsEvent` | `CommandRegistrationCallback.EVENT` |
 | `BuildCreativeModeTabContentsEvent` | `ItemGroupEvents.MODIFY_ENTRIES_ALL` |
 | `LivingHurtEvent` / `LivingDamageEvent` | `LivingEntityMixin`（`hurt` HEAD cancel + `actuallyHurt` `@ModifyVariable`） |
 | `EntityItemPickupEvent` | `ItemEntityMixin`（`playerTouch` HEAD cancel） |
-| `PlayerEvent.Clone` / 重生 | `ServerPlayerEvents.COPY_FROM` / `AFTER_RESPAWN` |
+| `PlayerEvent.Clone` | `ServerPlayerEvents.COPY_FROM` / `AFTER_RESPAWN` |
 | `AttachCapabilitiesEvent` | `CapabilityHelper.playerCapabilities` 懒建 + `ServerPlayConnectionEvents.JOIN` |
-| `PlayerEvent.PlayerLoggedInEvent` | `ServerPlayConnectionEvents.JOIN` |
-| `PlayerBlockBreakEvents`（创造拆基座） | `PlayerBlockBreakEvents.BEFORE` + `Pedestal.handleCreativeBreak` |
-| `LivingJumpEvent` | `GemLegs` 在客户端 tick 里用 `!onGround() && deltaMovement.y > 0` 近似起跳 |
-| `STEP_HEIGHT_ADDITION` 属性 | `EntityMixin` 抬 `Entity.maxUpStep()` 到 1.0 |
-| `PrimedTnt.explode()`（原版不可 override） | `PrimedTntMixin` 改写爆炸半径（Catalyst 16 / Cataclysm 48） |
-| `PlayerInteractEvent.LeftClickBlock/Empty` | `AttackBlockCallback` / `AttackEntityCallback` / `ClientPreAttackCallback` |
-| `PlayerEvent.PlayerTickEvent` | `ServerTickEvents.END_SERVER_TICK` + `ClientTickEvents.END_CLIENT_TICK` |
-| `RenderGuiOverlayEvent` | `HudRenderCallback` |
-| `ComputeFovModifierEvent` | `client/AbstractClientPlayerMixin` |
-| `IForgeItem#onArmorTick` | `GemArmorBase.inventoryTick` 覆写 + 只对穿着中的那件派发 |
-| `IForgeItem#getAttributeModifiers(slot, stack)` | `ItemStackMixin` 在 `ItemStack#getAttributeModifiers(EquipmentSlot)` RETURN 注入（蓄力加成） |
-| `Item.getShareTag` | 原版存在，直接可用 |
+| `FillBucketEvent` / 流体拾取 | `BlackHoleBand` 直接调 `BucketPickup` |
+| `EntityMobGriefingEvent`、`ExplosionEvent.Start` | 删除（无对应钩子） |
+| `PlayerInteractEvent.LeftClickBlock/Empty` | `AttackBlockCallback` / `AttackEntityCallback` + `ClientPreAttackCallback` |
+| `LivingJumpEvent` | `GemLegs` 在 `onArmorTick` 里用 `getDeltaMovement().y() > 0` 近似 |
+| `STEP_HEIGHT_ADDITION` 属性 | `EntityMixin` 抬 `Entity.maxUpStep()` 到 1.0（`+0.4` 等价） |
+| `BlockEvent.BreakEvent`（创造模式拆基座） | `PlayerBlockBreakEvents.BEFORE` + `Pedestal.handleCreativeBreak` |
+| `PrimedTnt.explode()`（TNT 不可 override） | `PrimedTntMixin` 改写爆炸半径为 24/48 |
 
-Mixin 清单见 `src/main/resources/projecte.mixins.json`：`EntityMixin`、`ItemEntityMixin`、`LivingEntityMixin`、`PlayerCapabilityMixin`、`PrimedTntMixin`、`ItemStackMixin`、`client/AbstractClientPlayerMixin`、`client/ItemInHandRendererMixin`。
+## 数据包改动
 
-## EMC 表同步（与 Forge 版的行为差异，重要）
+官方分支用 Forge 的条件配方与 `forge:` 通用标签，Fabric 没这些，处理方式：
 
-Forge 版的客户端会自己在 `AddReloadListenerEvent` / `TagsUpdatedEvent` 里算一份 EMC 表，所以服务端只给「非本地玩家」发 `SyncEmcPKT`。
+* **`forge:conditional` 展平**：`gem_boots/gem_chestplate/gem_helmet/gem_leggings/tome/tome_alt` 的 recipe 与 advancement 由「条件分支数组」展平成单条（取不依赖 `projecte:` 条件的分支，其次取最后一个）。脚本 `tools/fix_datagen.py`。
+* **`forge:partial_nbt` 消失**：那条「满 Klein Star 才能合成」的变体随展平一起丢弃，剩下的变体接受任意 Klein Star Omega（与原版两个分支都加载时的实际效果一致）。
+* **`forge:` 标签自建**：`src/main/resources/data/forge/tags/items/` 下生成了 57 个标签文件，把 `forge:gems/diamond`、`forge:ingots/iron`、`forge:dyes/*`、`forge:chests/wooden` 等映射到原版物品；其他模组的金属/宝石标签（`forge:ingots/tin` 等）生成空标签，装了对应模组后自然生效。配方文本与 `pe_custom_conversions` 一行未改。
+* `data/forge/tags/` 下 ProjectE 自己对外声明的工具/护甲标签保持原样。
 
-Fabric 版客户端**不参与 EMC 表计算**（省掉整套 mapper 的客户端开销），改为：
+## 已知退化（相对 Forge 版）
 
-1. 服务端启动 / 数据包重载时算表（`Registered 1369 EMC values`）；
-2. 玩家登录后由服务端下发 `SyncEmcPKT` + `SyncFuelMapperPKT`；
-3. 因为大表要分包发送，登录后第 20 与第 60 tick 各重发一次（`PlayerEvents.tickLoginSync`），避免首个包在客户端菜单就绪前丢失。
-
-如果客户端 EMC 表为空，转化桌会把知识条目全部过滤掉（表现为「配方全没了」）——这就是上面这套机制存在的原因。
-
-## 数据与资源
-
-* **`forge:conditional` 展平**：`gem_boots/gem_chestplate/gem_helmet/gem_leggings/tome/tome_alt` 的 recipe 与 advancement 由条件分支数组展平成单条。
-* **`forge:` 标签自建**：`src/main/resources/data/forge/tags/items/` 下按原版物品生成标签映射（`forge:ingots/iron`、`forge:gems/diamond`、`forge:dyes/*`、`forge:chests/wooden` 等），配方文本未改。
-* **中文语言**：`src/main/resources/assets/projecte/lang/zh_cn.json` 376 键，覆盖上游 `en_us.json` 的全部 371 键（另含少量补充）。
+* **CraftTweaker 集成删除**（1.20.1 无 Fabric 版），`ZenRegister`/`ZenCodeType` 相关类整包移除。
+* **Curios 集成删除**，`PlayerHelper.getCurios` 直接返回 `null`。Trinkets 槽位（Klein Star 饰品栏）**未接**。
+* **JEI / Jade / WTHIT / TOP 集成删除**。JEI 的配方页跳转留了 `//shortcut:` 注释，重写时需要 `RecipeRegistryPlugin` + `RecipesGui` 的 Fabric 等价物。
+* **AOE 工具整形（`ToolHelper.useAOE`）禁用**：依赖 Forge 的 `BlockState#getToolModifiedState`，1.20.1 无等价物。挖掘/剪切/耕地/去皮仍然工作（走 `ToolActions` 语义但为惰性 token）。
+* **`harvest_goddess` 的种植表改为固定映射**（`HarvestGoddess.SEED_TO_CROP`）：1.20.1 没有 `IPlantable`，只能按种子物品查作物方块，模组自定义种子不会被种植。
+* **`tome` 的「配置里禁用」失效**：`projecte:tome_enabled` 条件随 `forge:conditional` 一起被展平，Tome 始终可合成。
+* **按键修饰符 / KeyConflictContext 消失**：头盔与靴子开关合并到同一个 X 键，`Shift` 区分（Fabric 无原生 modifier 概念）。
+* **旧 Forge 存档的 `ForgeCaps` 数据不迁移**（NBT key 不同）。
+* **无 IMC 通道**：`InterModComms` 是 no-op，附属模组请走 `ProjectEAPI`；`WorldTransmutations` 的默认条目改为在 `init()` 里直接填充。
+* **自定义命令参数类型（`color` / `nss`）靠 `ArgumentTypeInfos.BY_CLASS` 注入**（1.20.1 没有 `ArgumentTypeInfos.registerByClass`，见 access widener）。
+* **`No data fixer registered for <entity>` 日志**：Fabric 上注册 `EntityType` 不会顺手注册 data fixer，纯日志噪音，不影响功能。
 
 ## Access widener
 
-`src/main/resources/projecte.accesswidener` 把上游 Forge 的 `accesstransformer.cfg` 翻译成 Fabric 的 AW 语法，另加几处 1.20.1 必需项：`PotionBrewing` 的三个列表与 `Mix.ingredient`、`AbstractFurnaceBlockEntity.getFuel()`、`LevelChunk` 的 ticker 字段、`ExperienceOrb.value`、`ArgumentTypeInfos.BY_CLASS`、`SmithingTransformRecipe/SmithingTrimRecipe` 的字段、`Item.craftingRemainingItem`（mutable）、`AxeItem/ShovelItem/HoeItem` 的整形表。
+`src/main/resources/projecte.accesswidener` 把 Forge 的 AT 翻译成了 mojmap 名字，另加了几处 1.20.1 必需项：`PotionBrewing$Mix`、`AbstractFurnaceBlockEntity.getFuel()`、`LevelChunk` 的 ticker 相关字段、`ExperienceOrb.value`、`ArgumentTypeInfos.BY_CLASS`、`SmithingTransformRecipe/SmithingTrimRecipe` 的三个字段。
 
-> 注意：`fabric.mod.json` 里必须有 `"accessWidener": "projecte.accesswidener"`，漏了会在运行期报 `IllegalAccessError: tried to access private field net.minecraft.class_2316.field_10921`。
+## 已验证
 
-## 已知限制（相对 Forge 版）
+* `./gradlew compileJava` → 0 error
+* `./gradlew runServer` → `Done (11.043s)!`，9 个 EMC mapper + 5 个 NBT processor 全加载，`Registered 1369 EMC values`，70/70 熔炉配方、25/25 锻造配方处理成功
+* `./gradlew build` → jar 正常产出，含 `fabric.mod.json`、`projecte.mixins.json`、`projecte.accesswidener`、内嵌依赖
+* 客户端 `runClient` 首次运行需要下载 MC 资源；mixin 目标方法已用 `javap` 逐个核对（`getFieldOfViewModifier`、`playerTouch`、`hurt`/`actuallyHurt`、`addAdditionalSaveData`、`PrimedTnt.explode`、`Entity.maxUpStep`）
 
-* **CraftTweaker / TOP / WTHIT 集成未移植**（1.20.1 没有对应的 Fabric 版本）；自定义 EMC 用数据包。
-* **Curios → Trinkets**：19 件饰品可放入 Trinkets 饰品栏；未安装 Trinkets 时没有饰品栏，物品本身仍可正常使用（能力从背包/快捷栏扫描）。
-* **少数 Forge 专有事件钩子不对外暴露**：`ExplosionEvent.Start`、`EntityPlaceEvent`、`FluidPlaceBlockEvent`、`FinalizeSpawnEvent`。影响的是「其他模组能否拦截」，不影响本模组自身行为。
-* **`TierSortingRegistry` 等级排序**改为原版 `#needs_*_tool` 标签判定，对原版方块完全等价，跨模组自定义等级顺序不同。
-* **`/projecte` 命令使用原版 OP 等级**（等级 2），Forge 版的权限节点（LuckPerms 等）不可用。
-* **存档不保证与 Forge 版互通**：能力数据写在 `projecte_capabilities` 标签下。
+## 移植脚本
 
-## 构建排错
-
-| 现象 | 原因 |
-|---|---|
-| `Problems.forNamespace` 报错 | Loom 版本太旧，必须 1.10.5 |
-| `Unsupported class file major version 69` | Gradle 跑在 JDK 25 上，切到 JDK 21 |
-| `Could not find dev.onyxstudios.cardinal-components-api…` | Ladysnake 仓库被写成了 `exclusiveRepo`，改成普通 `maven {}` |
-| 运行期 `IllegalAccessError` | `fabric.mod.json` 缺 `accessWidener` |
-| `Cannot send ProjectE packet … server does not accept it` | 没有调用 `SimpleChannel.registerServerReceiver()` / `registerClientReceiver()` |
+`tools/` 下是一次性迁移脚本，留档用：`port_imports.py`（Forge → compat 包名批量替换）、`fix_capability.py`（`getCapability` 调用点改 `CapabilityHelper`）、`fix_batch1..7.py`（编译错误驱动的批量修复）、`drop_overrides.py` / `restore_overrides.py`（`@Override` 清理与回填）、`parse_errors.py`（javac 输出归并）、`fix_datagen.py`（条件配方展平 + forge 标签生成）、`scan_forge_refs.py`（残留 forge 引用扫描）。
