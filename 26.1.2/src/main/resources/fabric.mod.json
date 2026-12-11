@@ -15,9 +15,10 @@
     "pupnewfster"
   ],
   "contact": {
-    "homepage": "https://github.com/wchiway/ProjectEF",
-    "issues": "https://github.com/wchiway/ProjectEF/issues",
-    "sources": "https://github.com/wchiway/ProjectEF"
+    "homepage": "https://github.com/ShiYuemtf/ProjectE-Rebirth",
+    "issues": "https://github.com/ShiYuemtf/ProjectE-Rebirth/issues",
+    "sources": "https://github.com/ShiYuemtf/ProjectE-Rebirth",
+    "updateJsonURL": "https://raw.githubusercontent.com/ShiYuemtf/ProjectE-Rebirth/26.x/update.json"
   },
   "license": "MIT",
   "icon": "assets/projecte/icon.png",

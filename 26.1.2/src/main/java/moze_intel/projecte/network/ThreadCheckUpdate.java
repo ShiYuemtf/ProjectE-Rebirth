@@ -25,8 +25,8 @@ import net.minecraft.util.TimeUtil;
 public class ThreadCheckUpdate extends Thread {
 
 	// Fallback update JSON URL; mirrors the updateJsonURL declared in fabric.mod.json.
-	private static final String DEFAULT_UPDATE_URL = "https://raw.githubusercontent.com/wchiway/ProjectEF/mc1.21.1/update.json";
-	private static final String curseURL = "https://www.curseforge.com/minecraft/mc-mods/projecte/files";
+	private static final String DEFAULT_UPDATE_URL = "https://raw.githubusercontent.com/ShiYuemtf/ProjectE-Rebirth/26.x/update.json";
+	private static final String curseURL = "https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/latest";
 	private static final int CONNECT_TIMEOUT_MS = 4_000;
 	private static final int READ_TIMEOUT_MS = 4_000;
 	private static volatile String targetVersion = null;
