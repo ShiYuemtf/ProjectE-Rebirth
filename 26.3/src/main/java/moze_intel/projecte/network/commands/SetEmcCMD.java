@@ -6,9 +6,14 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.datafixers.util.Either;
+import moze_intel.projecte.PECore;
 import moze_intel.projecte.PEPermissions;
+import moze_intel.projecte.api.nss.AbstractNSSTag;
 import moze_intel.projecte.api.nss.NSSItem;
 import moze_intel.projecte.config.CustomEMCParser;
+import moze_intel.projecte.emc.EMCMappingHandler;
+import moze_intel.projecte.network.PENetwork;
+import moze_intel.projecte.network.packets.to_client.SyncEmcPKT;
 import moze_intel.projecte.utils.text.PELang;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,6 +24,8 @@ import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -48,8 +55,28 @@ public class SetEmcCMD {
 
 	private static int setEmc(CommandContext<CommandSourceStack> ctx, NSSItem toSet, long emc) {
 		CustomEMCParser.addToFile(toSet, emc);
+		MinecraftServer server = ctx.getSource().getServer();
+		CustomEMCParser.flush(server.registryAccess());
+		remapAndSync(server);
 		ctx.getSource().sendSuccess(() -> PELang.COMMAND_SET_SUCCESS.translate(toSet, emc), true);
-		ctx.getSource().sendSuccess(PELang.RELOAD_NOTICE::translate, true);
 		return Command.SINGLE_SUCCESS;
+	}
+
+	/**
+	 * Recalculates the EMC map in place and pushes it to every connected client, so a /reload is no longer required.
+	 */
+	private static void remapAndSync(MinecraftServer server) {
+		try {
+			AbstractNSSTag.clearCreatedTags();
+			EMCMappingHandler.map(server.getRecipeManager(), server.registryAccess(), server.getResourceManager());
+			SyncEmcPKT packet = SyncEmcPKT.serializeEmcData(server.registryAccess());
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (!player.connection.connection.isMemoryConnection()) {
+					PENetwork.sendToPlayer(player, packet);
+				}
+			}
+		} catch (Throwable t) {
+			PECore.LOGGER.error("Failed to recalculate EMC values after /projecte setemc", t);
+		}
 	}
 }
