@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "moze_intel.projecte.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "client.GemBootsFovMixin"
+  ],
+  "mixins": [
+    "EntityMixin",
+    "FireBlockMixin",
+    "ItemEntityMixin",
+    "ItemMixin",
+    "ItemStackMixin",
+    "LivingEntityCanStandOnFluidMixin",
+    "LivingEntityLiquidCollisionMixin",
+    "LivingEntityMixin",
+    "PlayerMixin",
+    "TntBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

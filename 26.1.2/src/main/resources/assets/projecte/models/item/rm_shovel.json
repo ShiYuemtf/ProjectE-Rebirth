@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "projecte:item/rm_tools/shovel",
+    "particle": "projecte:item/rm_tools/shovel"
+  }
+}

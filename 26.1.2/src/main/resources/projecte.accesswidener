@@ -1,0 +1,70 @@
+accessWidener v2 official
+
+# Converted from META-INF/accesstransformer.cfg (NeoForge AT). Field descriptors verified against the 1.21.1 Mojmap jar.
+
+accessible field net/minecraft/resources/RegistryOps lookupProvider Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;
+
+# PECore#dataPackSync: skip the EMC data sync for the integrated server host (NeoForge exposes this via getConnection().isMemoryConnection())
+accessible field net/minecraft/server/network/ServerCommonPacketListenerImpl connection Lnet/minecraft/network/Connection;
+
+accessible method net/minecraft/world/item/BlockItem getPlacementState (Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/level/block/state/BlockState;
+accessible method net/minecraft/world/item/GameMasterBlockItem getPlacementState (Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/level/block/state/BlockState;
+accessible method net/minecraft/world/item/StandingAndWallBlockItem getPlacementState (Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/level/block/state/BlockState;
+
+accessible field net/minecraft/world/item/context/BlockPlaceContext replaceClicked Z
+
+
+accessible field net/minecraft/world/item/crafting/SmithingTransformRecipe base Lnet/minecraft/world/item/crafting/Ingredient;
+accessible field net/minecraft/world/item/crafting/SmithingTrimRecipe base Lnet/minecraft/world/item/crafting/Ingredient;
+accessible field net/minecraft/world/item/crafting/SmithingTrimRecipe addition Lnet/minecraft/world/item/crafting/Ingredient;
+accessible field net/minecraft/world/item/crafting/SmithingTrimRecipe template Lnet/minecraft/world/item/crafting/Ingredient;
+
+
+accessible method net/minecraft/world/level/block/LeavesBlock decaying (Lnet/minecraft/world/level/block/state/BlockState;)Z
+
+accessible field net/minecraft/world/level/block/GrowingPlantBlock growthDirection Lnet/minecraft/core/Direction;
+accessible method net/minecraft/world/level/block/GrowingPlantBlock getBodyBlock ()Lnet/minecraft/world/level/block/Block;
+accessible method net/minecraft/world/level/block/GrowingPlantBodyBlock getBodyBlock ()Lnet/minecraft/world/level/block/Block;
+accessible method net/minecraft/world/level/block/CaveVinesBlock getBodyBlock ()Lnet/minecraft/world/level/block/Block;
+accessible method net/minecraft/world/level/block/KelpBlock getBodyBlock ()Lnet/minecraft/world/level/block/Block;
+accessible method net/minecraft/world/level/block/TwistingVinesBlock getBodyBlock ()Lnet/minecraft/world/level/block/Block;
+accessible method net/minecraft/world/level/block/WeepingVinesBlock getBodyBlock ()Lnet/minecraft/world/level/block/Block;
+
+accessible field net/minecraft/world/level/block/state/properties/IntegerProperty max I
+
+accessible field net/minecraft/world/level/chunk/LevelChunk tickersInLevel Ljava/util/Map;
+accessible method net/minecraft/world/level/chunk/LevelChunk isTicking (Lnet/minecraft/core/BlockPos;)Z
+accessible class net/minecraft/world/level/chunk/LevelChunk$BoundTickingBlockEntity
+accessible field net/minecraft/world/level/chunk/LevelChunk$BoundTickingBlockEntity ticker Lnet/minecraft/world/level/block/entity/BlockEntityTicker;
+accessible class net/minecraft/world/level/chunk/LevelChunk$RebindableTickingBlockEntityWrapper
+accessible field net/minecraft/world/level/chunk/LevelChunk$RebindableTickingBlockEntityWrapper ticker Lnet/minecraft/world/level/block/entity/TickingBlockEntity;
+
+# Vanilla tool conversion maps, used by ToolHelper for the AOE tool actions (the fabric content registries write modded entries into these same maps)
+
+accessible field net/minecraft/world/level/block/LiquidBlock fluid Lnet/minecraft/world/level/material/FlowingFluid;
+
+accessible field net/minecraft/world/item/ItemStackLinkedSet TYPE_AND_TAG Lit/unimi/dsi/fastutil/Hash$Strategy;
+
+
+# Philosopher's Stone: allow self-referencing as its own craftingRemainingItem (field is private final in Item)
+accessible field net/minecraft/world/item/Item craftingRemainingItem Lnet/minecraft/world/item/ItemStackTemplate;
+mutable field net/minecraft/world/item/Item craftingRemainingItem Lnet/minecraft/world/item/ItemStackTemplate;
+
+# Nova Catalyst / Nova Cataclysm: EntityNovaPrimed overrides explode() to run the custom Nova
+# explosion instead of the vanilla 4.0F one (NeoForge patches this method to protected).
+# PrimedTnt#tick already invokes it virtually, so widening it is enough for the override to dispatch.
+extendable method net/minecraft/world/entity/item/PrimedTnt explode ()V
+mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageWidth I
+mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
+
+# EMC mapping: 26.3 removed Recipe#getResultItem, and display().result() is a demo/random slot display for
+# dyeing, smithing trims and imbuing. Read the stored result template of each concrete recipe type instead.
+accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/ShapelessRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/DyeRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/ImbueRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/TransmuteRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+accessible field net/minecraft/world/item/crafting/SmithingTransformRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
+
+# 26.2: ShovelItem.FLATTENABLES is protected there (26.3 exposes the same data as a tag).
+accessible field net/minecraft/world/item/ShovelItem FLATTENABLES Ljava/util/Map;

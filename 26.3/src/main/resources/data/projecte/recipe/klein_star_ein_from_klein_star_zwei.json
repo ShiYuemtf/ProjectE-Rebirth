@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "projecte:klein_star_zwei"
+  ],
+  "result": {
+    "count": 4,
+    "id": "projecte:klein_star_ein"
+  }
+}

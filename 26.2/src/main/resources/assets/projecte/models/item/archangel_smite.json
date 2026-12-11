@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "projecte:item/rings/archangel_smite",
+    "particle": "projecte:item/rings/archangel_smite"
+  }
+}

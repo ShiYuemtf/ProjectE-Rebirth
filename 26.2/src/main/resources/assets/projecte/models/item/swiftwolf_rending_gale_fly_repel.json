@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "projecte:item/rings/swrg_on2",
+    "particle": "projecte:item/rings/swrg_on2"
+  }
+}

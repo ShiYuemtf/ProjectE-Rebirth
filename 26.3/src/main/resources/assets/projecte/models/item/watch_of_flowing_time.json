@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "projecte:item/rings/time_watch_off",
+    "particle": "projecte:item/rings/time_watch_off"
+  }
+}
