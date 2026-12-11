@@ -53,14 +53,8 @@ public class EvertideAmulet extends ItemPE implements IProjectileShooter, IPedes
 		addItemCapability(PedestalItemCapabilityWrapper::new);
 		addItemCapability(InfiniteFluidHandler::new);
 		addItemCapability(ProjectileShooterItemCapabilityWrapper::new);
-	}
-
-	public boolean hasCraftingRemainingItem(ItemStack stack) {
-		return true;
-	}
-
-	public ItemStack getCraftingRemainingItem(ItemStack stack) {
-		return stack.copy();
+		//上游 Forge 用 IForgeItem#getCraftingRemainingItem(ItemStack) 返还；vanilla 只认这个字段
+		this.craftingRemainingItem = this;
 	}
 
 	@NotNull

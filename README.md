@@ -1,4 +1,4 @@
-﻿# 等价交换：重生 · ProjectE: Rebirth
+# 等价交换：重生 · ProjectE: Rebirth
 
 **等价交换（ProjectE）的 Fabric 非官方移植版。**
 
@@ -51,7 +51,7 @@ cd ProjectE-Rebirth
 ./gradlew build
 ```
 
-产物在 `build/libs/ProjectE-Rebirth-1.20.1-1.0.2.jar`。
+产物在 `build/libs/ProjectE-Rebirth-1.20.1-1.0.6.jar`。
 
 - 需要 **JDK 17 或 21**（推荐 21）
 - 首次构建需要联网下载 Minecraft、映射与依赖
@@ -67,7 +67,7 @@ cd ProjectE-Rebirth
 | 饰品栏 | Curios | **Trinkets**（可选依赖，未安装则无饰品栏，物品仍可直接使用）；槽位 `chest/necklace`、`chest/klein_star`、`legs/belt`、`hand/ring`、`offhand/ring` |
 | 配方魔改 | CraftTweaker | 未移植（1.20.1 无对应 Fabric 版本）；可用数据包自定义 EMC |
 | 方块信息显示 | TOP / WTHIT | 未移植（模组本身不依赖） |
-| 命令权限 | Forge Permission API | 原版 OP 等级（`/projecte` 需要 OP） |
+| 命令权限 | Forge Permission API | 原版 OP 等级：`setemc` / `removeemc` / `resetemc` 对所有玩家开放，其余子命令需要 OP |
 | 跨模组事件钩子 | `ExplosionEvent.Start` 等 | 少数 Forge 专有事件不对外暴露 |
 
 **游戏内容层面没有删减。** 上游 1315 个方法逐一核对过，缺失项全部是 Forge 事件回调的等价改写（`@SubscribeEvent` → Fabric 回调 / Mixin）。

@@ -1,5 +1,6 @@
 package moze_intel.projecte.gameObjs.items.rings;
 
+import moze_intel.projecte.gameObjs.items.ItemPE;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
@@ -18,6 +19,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
@@ -52,7 +54,28 @@ public class HarvestGoddess extends PEToggleItem implements IPedestalItem {
 		map.put(Items.PITCHER_POD, Blocks.PITCHER_CROP);
 		map.put(Items.NETHER_WART, Blocks.NETHER_WART);
 		map.put(Items.SWEET_BERRIES, Blocks.SWEET_BERRY_BUSH);
+		map.put(Items.COCOA_BEANS, Blocks.COCOA);
 	});
+
+	//上游靠 Forge 的 IPlantable 兜住方块类植物（树苗、甘蔗、仙人掌、竹子、海带）；非 BlockItem 的种子在上面的表里
+	private static Block cropFor(Item item) {
+		Block mapped = SEED_TO_CROP.get(item);
+		if (mapped != null) {
+			return mapped;
+		}
+		Block block = Block.byItem(item);
+		if (block == Blocks.AIR) {
+			return null;
+		}
+		//shortcut: vanilla 1.20.1 的 canSurvive 默认恒 true，若照 Forge 的 IPlantable 直接放行任意 BlockItem，
+		// 手持石头/泥土/木板右键会把 17x17 范围逐格铺满。这里只放行原版自己视为植物的方块。
+		BlockState state = block.defaultBlockState();
+		if (state.is(BlockTags.SAPLINGS) || block == Blocks.SUGAR_CANE || block == Blocks.CACTUS || block == Blocks.BAMBOO
+				|| block == Blocks.KELP || block == Blocks.LILY_PAD || block == Blocks.BROWN_MUSHROOM || block == Blocks.RED_MUSHROOM) {
+			return block;
+		}
+		return null;
+	}
 
 	public HarvestGoddess(Properties props) {
 		super(props);
@@ -61,7 +84,7 @@ public class HarvestGoddess extends PEToggleItem implements IPedestalItem {
 
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int slot, boolean held) {
-		if (level.isClientSide || slot >= Inventory.getSelectionSize() || !(entity instanceof Player player)) {
+		if (level.isClientSide || !ItemPE.isActiveSlot(slot) || !(entity instanceof Player player)) {
 			return;
 		}
 		super.inventoryTick(stack, level, entity, slot, held);
@@ -171,7 +194,7 @@ public class HarvestGoddess extends PEToggleItem implements IPedestalItem {
 		for (int i = 0; i < inv.size(); i++) {
 			ItemStack stack = inv.get(i);
 			if (!stack.isEmpty()) {
-				Block crop = SEED_TO_CROP.get(stack.getItem());
+				Block crop = cropFor(stack.getItem());
 				if (crop != null) {
 					result.add(new StackWithSlot(stack, i, crop.defaultBlockState()));
 				}

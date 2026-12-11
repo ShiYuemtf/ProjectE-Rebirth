@@ -15,6 +15,7 @@ import moze_intel.projecte.PECore;
 import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.capability.CapabilityHelper;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
+import moze_intel.projecte.api.capabilities.PECapabilities;
 import moze_intel.projecte.impl.capability.KnowledgeImpl;
 import moze_intel.projecte.utils.ItemHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -62,7 +63,9 @@ public class TransmutationOffline {
 			if (player.exists() && player.isFile()) {
 				try (FileInputStream in = new FileInputStream(player)) {
 					CompoundTag playerDat = NbtIo.readCompressed(in); // No need to create buffered stream, that call does it for us
-					CompoundTag knowledgeProvider = playerDat.getCompound(CapabilityHelper.NBT_KEY).getCompound(KnowledgeImpl.Provider.NAME.toString());
+					//CapabilityHelper.serializePlayerCapabilities writes each provider under Capability#getName(), which is the
+					//interface's fully qualified name, not KnowledgeImpl.Provider.NAME.
+					CompoundTag knowledgeProvider = playerDat.getCompound(CapabilityHelper.NBT_KEY).getCompound(PECapabilities.KNOWLEDGE_CAPABILITY.getName());
 
 					IKnowledgeProvider provider = KnowledgeImpl.getDefault();
 					provider.deserializeNBT(knowledgeProvider);

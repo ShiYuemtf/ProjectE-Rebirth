@@ -54,7 +54,8 @@ public class TransmutationRenderingOverlay {
 		}
 		//Only when a philosopher's stone is actually in hand: the pending result is cleared on the next game tick, which never happens while the
 		// game is paused, and switching to another item used to leave the preview icon stuck on screen until something forced a tick.
-		if (mc.player == null || !(mc.player.getMainHandItem().getItem() instanceof PhilosophersStone)) {
+		if (mc.player == null || !(mc.player.getMainHandItem().getItem() instanceof PhilosophersStone
+				|| mc.player.getOffhandItem().getItem() instanceof PhilosophersStone)) {
 			transmutationResult = null;
 			return;
 		}

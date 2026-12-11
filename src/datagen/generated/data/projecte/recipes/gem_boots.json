@@ -1,21 +1,24 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "equipment",
-  "ingredients": [
-    {
-      "item": "projecte:rm_boots"
-    },
-    {
-      "item": "projecte:swiftwolf_rending_gale"
-    },
-    {
-      "item": "projecte:swiftwolf_rending_gale"
-    },
-    {
-      "item": "projecte:klein_star_omega"
-    }
-  ],
-  "result": {
-    "item": "projecte:gem_boots"
+  "type": "projecte:full_klein_star",
+  "base": {
+      "type":  "minecraft:crafting_shapeless",
+      "category":  "equipment",
+      "ingredients":  [
+                          {
+                              "item":  "projecte:rm_boots"
+                          },
+                          {
+                              "item":  "projecte:swiftwolf_rending_gale"
+                          },
+                          {
+                              "item":  "projecte:swiftwolf_rending_gale"
+                          },
+                          {
+                              "item":  "projecte:klein_star_omega"
+                          }
+                      ],
+      "result":  {
+                     "item":  "projecte:gem_boots"
+                 }
   }
 }

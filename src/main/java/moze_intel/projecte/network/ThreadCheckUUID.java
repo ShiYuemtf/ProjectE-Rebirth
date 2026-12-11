@@ -1,10 +1,10 @@
 package moze_intel.projecte.network;
 
-import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
+import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.PECore;
@@ -23,29 +23,35 @@ public class ThreadCheckUUID extends Thread {
 
 	@Override
 	public void run() {
-		try (BufferedReader reader = new BufferedReader(new InputStreamReader(new URL(uuidURL).openStream()))) {
-			String line = reader.readLine();
+		try {
+			//Without timeouts this thread can hang for minutes on a blocked network; the failure also used to be logged with
+			// the FATAL marker, so every offline start looked like a crash.
+			URLConnection connection = new URL(uuidURL).openConnection();
+			connection.setConnectTimeout(5_000);
+			connection.setReadTimeout(5_000);
+			try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+				String line = reader.readLine();
 
-			if (line == null) {
-				PECore.LOGGER.error(LogUtils.FATAL_MARKER, "UUID check failed!");
-				throw new IOException("No data from github UUID list!");
-			}
-
-			List<String> uuids = new ArrayList<>();
-
-			while ((line = reader.readLine()) != null) {
-				if (line.startsWith("###UUID")) {
-					break;
+				if (line == null) {
+					throw new IOException("No data from github UUID list!");
 				}
 
-				if (!line.isEmpty()) {
-					uuids.add(line);
-				}
-			}
+				List<String> uuids = new ArrayList<>();
 
-			PECore.uuids.addAll(uuids);
+				while ((line = reader.readLine()) != null) {
+					if (line.startsWith("###UUID")) {
+						break;
+					}
+
+					if (!line.isEmpty()) {
+						uuids.add(line);
+					}
+				}
+
+				PECore.uuids.addAll(uuids);
+			}
 		} catch (IOException e) {
-			PECore.LOGGER.error(LogUtils.FATAL_MARKER, "Caught exception in UUID Checker thread!", e);
+			PECore.LOGGER.debug("UUID list unavailable, skipping check: {}", e.toString());
 		} finally {
 			if (isServerSide) {
 				hasRunServer = true;

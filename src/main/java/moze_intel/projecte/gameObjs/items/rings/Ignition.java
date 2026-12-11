@@ -1,5 +1,6 @@
 package moze_intel.projecte.gameObjs.items.rings;
 
+import moze_intel.projecte.gameObjs.items.ItemPE;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
@@ -44,7 +45,7 @@ public class Ignition extends PEToggleItem implements IPedestalItem, IFireProtec
 
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int inventorySlot, boolean held) {
-		if (level.isClientSide || inventorySlot >= Inventory.getSelectionSize() || !(entity instanceof Player player)) {
+		if (level.isClientSide || !ItemPE.isActiveSlot(inventorySlot) || !(entity instanceof Player player)) {
 			return;
 		}
 		super.inventoryTick(stack, level, entity, inventorySlot, held);

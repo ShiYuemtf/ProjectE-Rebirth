@@ -1,5 +1,6 @@
 package moze_intel.projecte.gameObjs.items.rings;
 
+import moze_intel.projecte.gameObjs.items.ItemPE;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
@@ -38,6 +39,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -74,7 +76,7 @@ public class TimeWatch extends PEToggleItem implements IPedestalItem, IItemCharg
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int invSlot, boolean isHeld) {
 		super.inventoryTick(stack, level, entity, invSlot, isHeld);
-		if (!(entity instanceof Player player) || invSlot >= Inventory.getSelectionSize() || !ProjectEConfig.server.items.enableTimeWatch.get()) {
+		if (!(entity instanceof Player player) || !ItemPE.isActiveSlot(invSlot) || !ProjectEConfig.server.items.enableTimeWatch.get()) {
 			return;
 		}
 		byte timeControl = getTimeBoost(stack);
@@ -176,7 +178,7 @@ public class TimeWatch extends PEToggleItem implements IPedestalItem, IItemCharg
 				Block block = state.getBlock();
 				if (state.isRandomlyTicking() && !state.is(PETags.Blocks.BLACKLIST_TIME_WATCH)
 					&& !(block instanceof LiquidBlock) // Don't speed non-source fluid blocks - dupe issues
-					&& !(block instanceof BonemealableBlock) && !(block instanceof BushBlock)) {// All plants should be sped using Harvest Goddess
+					&& !(block instanceof BonemealableBlock) && !(block instanceof BushBlock) && !(block instanceof SugarCaneBlock)) {// All plants should be sped using Harvest Goddess
 					pos = pos.immutable();
 					for (int i = 0; i < bonusTicks; i++) {
 						state.randomTick(serverLevel, pos, serverLevel.random);

@@ -1,5 +1,49 @@
 # 更新日志
 
+## 1.0.6 — 饰品生效范围修复 + 全量 bug 清扫
+
+这一版把 1.0.2 之后所有实机反馈的问题集中处理，核心是「饰品在副手与饰品栏里不生效」这一类。
+
+### 修复
+
+**饰品与工具**
+
+- **饰品放在副手或 Trinkets 饰品栏里完全没效果**。所有饰品原先把「激活槽位」写死成快捷栏 0–8（`slot < Inventory.getSelectionSize()`），副手槽 40 和饰品槽 -1 都被判为未激活，`inventoryTick` 直接返回。受影响的是疾风戒指（生存模式不能飞）、时间之表、点火环、身体宝石、灵魂宝石、生命宝石、念之宝石、奥法指环、零度指环。现在统一走 `ItemPE.isActiveSlot`，三个位置都认。
+- **饰品/工具当合成材料会被吞掉**。上游 Forge 用 `IForgeItem#getCraftingRemainingItem` 在工作台里返还本体，vanilla 1.20.1 只认 `Item.Properties#craftingRemainingItem` 字段，移植时漏了这个字段。受影响：贤者之石、零度指环、奥法指环、永恒之潮护符、火山护符等。现在合成后返还。
+- **墨丘利之眼存不住东西、永远找不到克莱因之星**。物品 capability 每次查询都会重建（`ItemCapabilityWrapper` 不缓存），两个槽的内容每次拿到的都是全新空库存。现在改为写进物品自身的 NBT，退出重进、放下拾起都保留。
+- **副手拿贤者之石看不到转化叠加框**。渲染判断只看主手，补上副手。
+
+**方块与容器**
+
+- **丰收女神手持任何方块右键，会把 17×17 范围逐格铺满**（石头、泥土、木板都算）。上游靠 Forge 的 `IPlantable` 排除非植物；1.20.1 的 `canSurvive` 默认恒 true，直接放行 `Block.byItem` 就会无限铺。现在只放行树苗、甘蔗、仙人掌、竹子、海带、睡莲、蘑菇。
+- **AOE 剪羊毛 / 剪树叶只掉东西不消方块**，同一格能一直剪。掉落前补 `removeBlock`。
+- **漏斗在熔炉、收集器、反物质继电器、炼金箱上抽错槽**：`getSlotsForFace` 用的是按面 handler 的局部索引，`getItem` / `setItem` 用的是合并 handler 的全索引，两套索引错位，往下抽会抽到输入槽的物品。现在三个方法统一走合并索引，逐槽写权限由 `WrappedItemHandler` 的 WriteMode 自动生效（输出槽不可塞、输入槽不可抽）。
+
+**命令与数据**
+
+- **`/projecte showbag <颜色> <玩家>` 打开的是空背包**：从 `player.dat` 读 capability 时用的 key 是 `AlchBagImpl.Provider.NAME`，而存盘写的是 `Capability#getName()`（接口全限定名），读空。改用 `PECapabilities.ALCH_BAG_CAPABILITY.getName()`。
+- **离线玩家的 EMC 与知识永远是空**：同一处 key 错配，`TransmutationOffline` 改用 `KNOWLEDGE_CAPABILITY.getName()`。
+
+**其它**
+
+- **时间之表的加速会误伤甘蔗**：甘蔗被当成可催熟作物推进，导致随机刻被吃掉却不长。补上 `SugarCaneBlock` 排除。
+- **UUID 检查线程在网络不通时卡住启动，并打 FATAL 级别日志**（`Caught exception in UUID Checker thread!`），看起来像崩溃。现在加了 5 秒连接/读取超时，失败降为 debug 静默跳过。
+
+### 新增 / 还原
+
+- **`projecte:full_klein_star` 合成配方**：还原上游「克莱因之星合成需要装满 EMC」的判定，之前移植时退化成普通无序合成。
+- **`craftableTome` 开关生效**：上游给炼金术士之书的两条配方挂了 `projecte:tome_enabled` 条件，Fabric 没有自定义配方条件，改为在配方表加载后按配置剔除（`RecipeGate`）。
+- **剑的横扫范围随充能等级扩大**：上游走 `IForgeItem#getSweepHitBox`，vanilla 把横扫框写死成 `inflate(1.0, 0.25, 1.0)`。用 `PlayerSweepMixin` 按充能补差值。
+- **AOE 破坏方块的放行**：`ServerPlayerGameModeMixin` 在 `destroyBlock` 起点承认「已消耗」动作，剪刀/工具的 AOE 才不会被 vanilla 再走一遍普通破坏。
+- **数据包配方过滤**：`RecipeManagerMixin` 让禁用配方在 `RecipeManager` 层被剔除，EMC 推导不再读进被禁的配方。
+- 补齐 `#forge:gravel`、`#forge:ores`、`#forge:raw_materials` 方块/物品标签，配方兼容其它模组的矿物标签。
+
+### 已知限制
+
+- 修复护符的「携带时自动修复」保持关闭。它每 tick 重写手持物品的 damage，vanilla 会把任何 NBT 变化当成重新装备，导致上抬动画一直重放（抖动）；1.20.1 Fabric 没有 Forge 的 `shouldCauseReequipAnimation` 可以压住，开启等于把抖动带回来。
+- TNT 方块不会像上游那样被火/岩浆点燃，需要给方块加 `randomTick` 检测，本版未做。
+- PETool 仍可被附魔书附魔，`#needs_dark_matter_tool` 标签判定对工具不生效；只影响「多给能力」，不影响正常玩法。
+
 ## 1.0.2 — 自定义价格修复 + Trinkets 饰品栏
 
 ### 修复

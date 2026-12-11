@@ -56,14 +56,8 @@ public class Arcana extends ItemPE implements IItemMode, IFlightProvider, IFireP
 		addItemCapability(ExtraFunctionItemCapabilityWrapper::new);
 		addItemCapability(ProjectileShooterItemCapabilityWrapper::new);
 		addItemCapability(ModeChangerItemCapabilityWrapper::new);
-	}
-
-	public boolean hasCraftingRemainingItem(ItemStack stack) {
-		return true;
-	}
-
-	public ItemStack getCraftingRemainingItem(ItemStack stack) {
-		return stack.copy();
+		//上游 Forge 用 IForgeItem#getCraftingRemainingItem(ItemStack) 返还；vanilla 只认这个字段
+		this.craftingRemainingItem = this;
 	}
 
 	@Override
@@ -84,7 +78,7 @@ public class Arcana extends ItemPE implements IItemMode, IFlightProvider, IFireP
 
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, Level level, @NotNull Entity entity, int slot, boolean held) {
-		if (!level.isClientSide && slot < Inventory.getSelectionSize() && entity instanceof ServerPlayer player) {
+		if (!level.isClientSide && ItemPE.isActiveSlot(slot) && entity instanceof ServerPlayer player) {
 			tick(stack, level, player);
 		}
 	}

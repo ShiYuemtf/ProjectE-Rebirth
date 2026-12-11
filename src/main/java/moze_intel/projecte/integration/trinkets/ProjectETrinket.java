@@ -2,8 +2,8 @@ package moze_intel.projecte.integration.trinkets;
 
 import dev.emi.trinkets.api.SlotReference;
 import dev.emi.trinkets.api.Trinket;
+import moze_intel.projecte.gameObjs.items.ItemPE;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -20,13 +20,13 @@ public class ProjectETrinket implements Trinket {
 	public void tick(ItemStack stack, SlotReference slot, LivingEntity entity) {
 		Level level = entity.level();
 		if (level.isClientSide) {
-			stack.getItem().inventoryTick(stack, level, entity, Inventory.SLOT_OFFHAND, false);
+			stack.getItem().inventoryTick(stack, level, entity, ItemPE.TRINKET_SLOT, false);
 			return;
 		}
 		//Worn stacks are live references, and mutating one (draining EMC, toggling active) does not sync to the client the way a vanilla inventory slot would.
 		//Flag the inventory when the tick changed something so trinkets pushes the update.
 		ItemStack before = stack.copy();
-		stack.getItem().inventoryTick(stack, level, entity, Inventory.SLOT_OFFHAND, false);
+		stack.getItem().inventoryTick(stack, level, entity, ItemPE.TRINKET_SLOT, false);
 		if (!ItemStack.matches(before, stack)) {
 			slot.inventory().markUpdate();
 		}

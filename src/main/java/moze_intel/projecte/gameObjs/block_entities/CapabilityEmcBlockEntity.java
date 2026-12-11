@@ -75,7 +75,7 @@ public abstract class CapabilityEmcBlockEntity extends EmcBlockEntity implements
 	@NotNull
 	@Override
 	public int[] getSlotsForFace(@NotNull Direction side) {
-		IItemHandler handler = handler(side);
+		IItemHandler handler = handler(null);
 		if (handler == null) {
 			return new int[0];
 		}
@@ -86,15 +86,19 @@ public abstract class CapabilityEmcBlockEntity extends EmcBlockEntity implements
 		return slots;
 	}
 
+	//Vanilla hands the index from getSlotsForFace straight back into getItem/setItem, which have no side parameter, so every
+	// index here has to be a joined-handler index. Probing the joined handler also keeps the per-slot write modes that the
+	// sided wrappers encode (furnace output is WriteMode.OUT, input is WriteMode.IN), which is what the old side-handler
+	// probes were trying to do with an index space that did not match.
 	@Override
 	public boolean canPlaceItemThroughFace(int slot, @NotNull ItemStack stack, @Nullable Direction side) {
-		IItemHandler handler = handler(side);
+		IItemHandler handler = handler(null);
 		return handler != null && slot >= 0 && slot < handler.getSlots() && handler.insertItem(slot, stack, true).getCount() < stack.getCount();
 	}
 
 	@Override
 	public boolean canTakeItemThroughFace(int slot, @NotNull ItemStack stack, @NotNull Direction side) {
-		IItemHandler handler = handler(side);
+		IItemHandler handler = handler(null);
 		return handler != null && slot >= 0 && slot < handler.getSlots() && !handler.extractItem(slot, 1, true).isEmpty();
 	}
 

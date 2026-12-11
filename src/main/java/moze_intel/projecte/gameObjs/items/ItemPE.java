@@ -8,6 +8,7 @@ import moze_intel.projecte.capability.ItemCapabilityWrapper;
 import moze_intel.projecte.utils.Constants;
 import moze_intel.projecte.utils.EMCHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,6 +18,26 @@ import org.jetbrains.annotations.Range;
 import moze_intel.projecte.platform.capability.ICapabilityProviderItem;
 
 public class ItemPE extends Item implements ICapabilityProviderItem {
+
+	/**
+	 * Pseudo inventory slot handed to {@link Item#inventoryTick} for stacks that tick from a Trinkets slot. Trinkets calls the tick with
+	 * {@link net.minecraft.world.entity.player.Inventory#SLOT_OFFHAND} (40), which every ProjectE accessory rejects because it only ticks from the hotbar.
+	 */
+	public static final int TRINKET_SLOT = -1;
+
+	/**
+	 * The slot vanilla hands to {@link Item#inventoryTick} for the offhand stack: {@code items.size() (36) + armor.size() (4)}. Upstream only accepted the
+	 * hotbar, so a ring held in the offhand sat inert; accepting it costs nothing and removes a silent "the ring is equipped but nothing happens" case.
+	 */
+	public static final int OFFHAND_SLOT = 40;
+
+	/**
+	 * True when {@code invSlot} is a slot an accessory should run its passive tick from. Vanilla only ticks hotbar items; the trinkets bridge passes
+	 * {@link #TRINKET_SLOT} instead.
+	 */
+	public static boolean isActiveSlot(int invSlot) {
+		return invSlot == TRINKET_SLOT || invSlot == OFFHAND_SLOT || invSlot < Inventory.getSelectionSize();
+	}
 
 	private final List<Supplier<ItemCapability<?>>> supportedCapabilities = new ArrayList<>();
 

@@ -520,6 +520,9 @@ public class ToolHelper {
 					for (ItemStack drop : drops) {
 						Block.popResource(level, pos, drop);
 					}
+					//Without this the block stays in place and can be sheared again every tick: the action is reported as
+					// success so ServerPlayerGameModeMixin's destroyBlock HEAD stops the vanilla break.
+					serverLevel.removeBlock(pos, false);
 					player.awardStat(Stats.BLOCK_MINED.get(block), 1);
 					level.gameEvent(player, GameEvent.SHEAR, pos);
 					return InteractionResult.SUCCESS;

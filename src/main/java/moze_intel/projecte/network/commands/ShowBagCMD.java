@@ -136,7 +136,9 @@ public class ShowBagCMD {
 			if (player.exists() && player.isFile()) {
 				try (FileInputStream in = new FileInputStream(player)) {
 					CompoundTag playerDat = NbtIo.readCompressed(in);
-					CompoundTag bagProvider = playerDat.getCompound(CapabilityHelper.NBT_KEY).getCompound(AlchBagImpl.Provider.NAME.toString());
+					//CapabilityHelper.serializePlayerCapabilities writes each provider under Capability#getName(), which is the
+					// interface's fully qualified name, not AlchBagImpl.Provider.NAME.
+					CompoundTag bagProvider = playerDat.getCompound(CapabilityHelper.NBT_KEY).getCompound(PECapabilities.ALCH_BAG_CAPABILITY.getName());
 
 					IAlchBagProvider provider = AlchBagImpl.getDefault();
 					provider.deserializeNBT(bagProvider);

@@ -1,5 +1,6 @@
 package moze_intel.projecte.gameObjs.items.rings;
 
+import moze_intel.projecte.gameObjs.items.ItemPE;
 import java.util.ArrayList;
 import java.util.List;
 import moze_intel.projecte.api.block_entity.IDMPedestal;
@@ -37,20 +38,14 @@ public class Zero extends PEToggleItem implements IPedestalItem, IItemCharge, IB
 		super(props);
 		addItemCapability(PedestalItemCapabilityWrapper::new);
 		addItemCapability(ChargeItemCapabilityWrapper::new);
-	}
-
-	public boolean hasCraftingRemainingItem(ItemStack stack) {
-		return true;
-	}
-
-	public ItemStack getCraftingRemainingItem(ItemStack stack) {
-		return stack.copy();
+		//上游 Forge 用 IForgeItem#getCraftingRemainingItem(ItemStack) 返还；vanilla 只认这个字段
+		this.craftingRemainingItem = this;
 	}
 
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int slot, boolean held) {
 		super.inventoryTick(stack, level, entity, slot, held);
-		if (!level.isClientSide && entity instanceof Player && slot < Inventory.getSelectionSize() && ItemHelper.checkItemNBT(stack, Constants.NBT_KEY_ACTIVE)) {
+		if (!level.isClientSide && entity instanceof Player && ItemPE.isActiveSlot(slot) && ItemHelper.checkItemNBT(stack, Constants.NBT_KEY_ACTIVE)) {
 			AABB box = new AABB(entity.getX() - 3, entity.getY() - 3, entity.getZ() - 3,
 					entity.getX() + 3, entity.getY() + 3, entity.getZ() + 3);
 			WorldHelper.freezeInBoundingBox(level, box, (Player) entity, true);

@@ -104,7 +104,7 @@ public class SWRG extends ItemPE implements IPedestalItem, IFlightProvider, IPro
 
 	@Override
 	public void inventoryTick(@NotNull ItemStack stack, @NotNull Level level, @NotNull Entity entity, int invSlot, boolean isHeldItem) {
-		if (invSlot < Inventory.getSelectionSize() && entity instanceof Player player) {
+		if (ItemPE.isActiveSlot(invSlot) && entity instanceof Player player) {
 			tick(stack, player);
 		}
 	}

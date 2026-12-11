@@ -357,8 +357,30 @@ public class MercurialEye extends ItemMode implements IExtraFunction {
 
 	private static class EyeInventoryHandler extends ItemCapability<IItemHandler> implements IItemCapabilitySerializable {
 
-		private final ItemStackHandler inv = new ItemStackHandler(2);
-		private final LazyOptional<IItemHandler> invInst = LazyOptional.of(() -> inv);
+		private boolean loaded;
+		private final ItemStackHandler inv = new ItemStackHandler(2) {
+			@Override
+			protected void onContentsChanged(int slot) {
+				//Item capabilities are rebuilt from scratch on every CapabilityHelper.getItemCapability lookup, so the only
+				// way the eye's two slots can survive is to keep them in the stack's own NBT.
+				ItemStack owner = getStack();
+				if (!owner.isEmpty()) {
+					owner.getOrCreateTag().put(getStorageKey(), serializeNBT());
+				}
+			}
+		};
+		//Loaded lazily because ItemCapabilityWrapper assigns itself after the capability is constructed, so getStack() is
+		// still unset during field initialisation.
+		private final LazyOptional<IItemHandler> invInst = LazyOptional.of(() -> {
+			if (!loaded) {
+				loaded = true;
+				CompoundTag tag = getStack().getTag();
+				if (tag != null && tag.contains(getStorageKey(), Tag.TAG_COMPOUND)) {
+					inv.deserializeNBT(tag.getCompound(getStorageKey()));
+				}
+			}
+			return inv;
+		});
 
 		@Override
 		public Tag serializeNBT() {

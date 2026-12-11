@@ -28,6 +28,7 @@ import moze_intel.projecte.gameObjs.PETags;
 import moze_intel.projecte.gameObjs.blocks.Pedestal;
 import moze_intel.projecte.integration.IntegrationHelper;
 import moze_intel.projecte.gameObjs.blocks.ProjectETNT;
+import moze_intel.projecte.gameObjs.customRecipes.RecipeGate;
 import moze_intel.projecte.gameObjs.items.ItemPE;
 import moze_intel.projecte.gameObjs.items.rings.Arcana;
 import moze_intel.projecte.gameObjs.registries.PEArgumentTypes;
@@ -193,6 +194,8 @@ public class PECore implements ModInitializer {
 	 */
 	public static void updateEmcMapping(MinecraftServer server) {
 		long start = System.currentTimeMillis();
+		//Drop recipe entries the common config disables before EMC is derived from the recipe table
+		RecipeGate.apply(server);
 		//Clear the cached created tags
 		AbstractNSSTag.clearCreatedTags();
 		CustomEMCParser.init();
