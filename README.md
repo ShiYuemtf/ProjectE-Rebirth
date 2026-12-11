@@ -10,8 +10,8 @@
 
 | Minecraft | Mod 版本 | 源码分支 | 下载 |
 |---|---|---|---|
-| 1.20.1 | 1.0.6 | `main` | [v1.0.6](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.6) |
-| 26.3 | 1.0.0 | `26.x` | [v1.0.0](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.0) |
+| 1.20.1 | 1.0.6 | `main` | [v1.0.0](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.0) |
+| 26.3 | 1.0.0 | `26.x` | 同上 |
 | 26.2 | 1.0.0 | `26.x` | 同上 |
 | 26.1.2 | 1.0.0 | `26.x` | 同上 |
 
