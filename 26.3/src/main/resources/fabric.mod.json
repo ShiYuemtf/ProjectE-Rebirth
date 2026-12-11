@@ -3,7 +3,7 @@
   "id": "projecte",
   "version": "${version}",
   "name": "等价交换：重生 (ProjectE: Rebirth)",
-  "description": "ProjectE: Rebirth — 等价交换：重生，Minecraft 26.3 的 Fabric 移植版，保留原 ProjectE 的玩法与 Mod ID。",
+  "description": "ProjectE: Rebirth — 等价交换：重生，Minecraft 26.3 的 Fabric 移植版。",
   "authors": [
     "Chiway Wang"
   ],

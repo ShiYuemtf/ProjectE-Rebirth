@@ -2,8 +2,10 @@
 
 等价交换：重生 (ProjectE: Rebirth) 的 Minecraft 26.x 移植分支。
 
-- `main` 分支：Minecraft 1.20.1（1.0.x 系列，见 [Releases](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases)）
-- `26.x` 分支（本分支）：Minecraft 26.1.2 / 26.2 / 26.3（1.4.x 系列）
+- `main` 分支：Minecraft 1.20.1（1.0.x 系列，当前 1.0.6，见 [Releases](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases)）
+- `26.x` 分支（本分支）：Minecraft 26.1.2 / 26.2 / 26.3（从 1.0.0 起）
+
+每条 Minecraft 版本线独立计数版本号，同一个版本号对应三个 26.x 的 Minecraft 版本。
 
 Mod ID 保持 `projecte`，与 1.20.1 版本共用配置目录 `config/projecte`。
 
