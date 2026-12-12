@@ -1,11 +1,12 @@
 {
   "homepage": "https://github.com/ShiYuemtf/ProjectE-Rebirth",
-  "latest": "1.0.2",
+  "latest": "1.0.3",
   "26.x": {
+    "1.0.3": "接入 Trinkets Updated：戒指/项链/腰包等饰品放入饰品槽后正常生效。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases",
     "1.0.2": "修复进入游戏后提示原作者的更新；更新检查改为本项目仓库。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases"
   },
   "promos": {
-    "26.x-latest": "1.0.2",
-    "26.x-recommended": "1.0.2"
+    "26.x-latest": "1.0.3",
+    "26.x-recommended": "1.0.3"
   }
 }

@@ -78,6 +78,12 @@ repositories {
         }
         filter { includeGroup 'com.github.Towdium' }
     }
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://maven.nucleoid.xyz' }
+        }
+        filter { includeGroup 'eu.pb4' }
+    }
 }
 
 dependencies {
@@ -92,6 +98,9 @@ dependencies {
     include(implementation("org.apache.commons:commons-math3:${commons_math_version}"))
     //Pinyin matching for the transmutation table search; nested jar
     include(implementation("com.github.Towdium:PinIn:${pinin_version}"))
+
+    //Trinkets Updated API (compile only; the mod provides the classes at runtime)
+    compileOnly("eu.pb4:trinkets:${trinkets_version}")
 }
 
 tasks.named('processResources', ProcessResources) {
