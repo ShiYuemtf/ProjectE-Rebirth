@@ -2,7 +2,7 @@
 
 **等价交换（ProjectE）的 Fabric 非官方移植版。**
 
-> 搜索关键词：**等价交换1.20.1fabric** ｜ 等价交换 26.3 Fabric ｜ 等价交换 26.2 Fabric ｜ 等价交换 26.1.2 Fabric ｜ ProjectE Fabric 移植
+> 搜索关键词：**等价交换1.20.1fabric** ｜ 等价交换 26.4 Fabric ｜ 等价交换 26.3 Fabric ｜ 等价交换 26.2 Fabric ｜ 等价交换 26.1.2 Fabric ｜ ProjectE Fabric 移植
 
 本仓库把官方 [ProjectE](https://github.com/sinkillerj/ProjectE)（`mc1.20.x` 分支，Forge 版）完整移植到 **Fabric**。所有游戏内容、EMC 数值、配方、机制都以 Forge 版为基准复刻，不是重写也不是简化版。
 
@@ -11,11 +11,12 @@
 | Minecraft | Mod 版本 | 源码分支 | 下载 |
 |---|---|---|---|
 | 1.20.1 | 1.0.7 | `main` | [v1.0.7](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.7) |
-| 26.3 | 1.0.0 | `26.x` | 同上 |
-| 26.2 | 1.0.0 | `26.x` | 同上 |
-| 26.1.2 | 1.0.0 | `26.x` | 同上 |
+| 26.4 | 1.0.4 | `26.x` | [v1.0.4](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.4) |
+| 26.3 | 1.0.4 | `26.x` | [v1.0.4](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.4) |
+| 26.2 | 1.0.4 | `26.x` | [v1.0.4](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.4) |
+| 26.1.2 | 1.0.4 | `26.x` | [v1.0.4](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.4) |
 
-每个版本都提供本体 jar、`-api.jar`（附属模组编译用）和 `-sources.jar`（源码）。1.20.1 的源码在 `main` 分支；26.x 的源码在 `26.x` 分支，三个 Minecraft 版本各是一个独立的 Gradle 工程。
+每个版本都提供本体 jar、`-api.jar`（附属模组编译用）和 `-sources.jar`（源码）。1.20.1 的源码在 `main` 分支；26.x 的源码在 `26.x` 分支，四个 Minecraft 版本各是一个独立的 Gradle 工程。
 
 ## Minecraft 1.20.1
 
@@ -93,7 +94,7 @@ cd ProjectE-Rebirth
 - 单人游戏首次进入世界后约 1 秒会收到服务端下发的 EMC 价目表，这是正常现象（Forge 版由客户端自行计算，Fabric 版改为服务端下发）。
 - 已知限制与内部实现细节见 [`PORTING-NOTES.md`](PORTING-NOTES.md)。
 
-## Minecraft 26.x（26.3 / 26.2 / 26.1.2）
+## Minecraft 26.x（26.4 / 26.3 / 26.2 / 26.1.2）
 
 26.x 没有 Yarn 映射，只能使用 Mojang 官方映射，因此这一支不是 1.20.1 代码的简单升级，而是针对新 API 的重新适配：物品属性迁到数据组件、存档改用 `ValueInput` / `ValueOutput`、GUI 渲染管线重写、权限系统原生化。游戏内容、EMC 数值、配方与 1.20.1 版本一致。
 
@@ -101,8 +102,8 @@ cd ProjectE-Rebirth
 
 | 项目 | 说明 |
 |---|---|
-| Minecraft | 26.3 / 26.2 / 26.1.2（三个独立工程） |
-| Mod 版本 | 1.0.0 |
+| Minecraft | 26.4 / 26.3 / 26.2 / 26.1.2（四个独立工程） |
+| Mod 版本 | 1.0.4 |
 | 模组加载器 | Fabric Loader ≥ 0.19.0 |
 | 必需前置 | [Fabric API](https://modrinth.com/mod/fabric-api) |
 | 可选联动 | 无（JEI 与饰品栏暂未移植到 26.x） |
@@ -119,7 +120,7 @@ cd ProjectE-Rebirth
 
 ### 安装
 
-1. 安装对应版本的 Minecraft（26.3 / 26.2 / 26.1.2）+ Fabric Loader ≥ 0.19.0
+1. 安装对应版本的 Minecraft（26.4 / 26.3 / 26.2 / 26.1.2）+ Fabric Loader ≥ 0.19.0
 2. 把 [Fabric API](https://modrinth.com/mod/fabric-api) 放进 `mods/`
 3. 把对应 Minecraft 版本的 jar 放进 `mods/`
 4. 需要 Java 25
@@ -128,11 +129,11 @@ cd ProjectE-Rebirth
 
 ```bash
 git clone -b 26.x <本仓库地址>
-cd 26.x/26.3          # 或 26.2 / 26.1.2
+cd 26.x/26.4          # 或 26.3 / 26.2 / 26.1.2
 ./gradlew build
 ```
 
-产物在 `<版本>/build/libs/ProjectE-Rebirth-<mc版本>-1.0.0.jar`，需要 JDK 25。
+产物在 `<版本>/build/libs/ProjectE-Rebirth-<mc版本>-1.0.4.jar`，需要 JDK 25。
 
 ### 与 1.20.1 版的差异
 
