@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "projecte:item/dm_tools/shears",
+    "particle": "projecte:item/dm_tools/shears"
+  }
+}

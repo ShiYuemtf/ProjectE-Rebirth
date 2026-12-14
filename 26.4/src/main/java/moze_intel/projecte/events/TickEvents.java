@@ -1,0 +1,87 @@
+package moze_intel.projecte.events;
+
+import java.util.EnumSet;
+import java.util.Set;
+import moze_intel.projecte.api.capabilities.IAlchBagProvider;
+import moze_intel.projecte.api.capabilities.PECapabilities;
+import moze_intel.projecte.api.capabilities.item.IAlchBagItem;
+import moze_intel.projecte.api.item_handlers.IItemHandler;
+import moze_intel.projecte.gameObjs.container.AlchBagContainer;
+import moze_intel.projecte.gameObjs.items.AlchemicalBag;
+import moze_intel.projecte.gameObjs.items.IFireProtector;
+import moze_intel.projecte.handlers.InternalAbilities;
+import moze_intel.projecte.utils.PlayerHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+
+public class TickEvents {
+
+	/**
+	 * Runs at the end of every player tick (both sides), called from the player tick mixin.
+	 */
+	public static void playerTick(Player player) {
+		IAlchBagProvider provider = PECapabilities.ALCH_BAG_CAPABILITY.find(player);
+		if (provider != null) {
+			//perf: "present" tracks the bags the player owns, "changed" only fills when something really changed
+			Set<DyeColor> present = EnumSet.noneOf(DyeColor.class);
+			getBagColorsPresent(player, present);
+			Set<DyeColor> changed = EnumSet.noneOf(DyeColor.class);
+			for (DyeColor color : present) {
+				IItemHandler inv = provider.getBag(color);
+				for (int i = 0, slots = inv.getSlots(); i < slots; i++) {
+					ItemStack current = inv.getStackInSlot(i);
+					if (current.isEmpty()) {
+						//perf: a bag holds 104 slots, skip the capability probe for the empty ones
+						continue;
+					}
+					IAlchBagItem alchBagItem = PECapabilities.ALCH_BAG_ITEM_CAPABILITY.find(current);
+					if (alchBagItem != null && alchBagItem.updateInAlchBag(inv, player, current)) {
+						changed.add(color);
+					}
+				}
+			}
+
+			if (player instanceof ServerPlayer serverPlayer) {
+				//Only sync for when it ticks on the server
+				if (serverPlayer.containerMenu instanceof AlchBagContainer container && serverPlayer.getItemInHand(container.hand).getItem() instanceof AlchemicalBag bag) {
+					// Do not sync if this color is open, the container system does it for us and we'll stay out of its way.
+					changed.remove(bag.color);
+				}
+				provider.sync(serverPlayer, changed);
+			}
+		}
+
+		InternalAbilities.tick(player);
+		if (!player.level().isClientSide()) {
+			if (player.isOnFire() && shouldPlayerResistFire(player)) {
+				player.clearFire();
+			}
+		}
+	}
+
+	public static boolean shouldPlayerResistFire(Player player) {
+		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+			if (!slot.isArmor()) continue;
+			ItemStack stack = player.getItemBySlot(slot); //26.3: Entity#getArmorSlots was removed
+			if (!stack.isEmpty() && stack.getItem() instanceof IFireProtector protector && protector.canProtectAgainstFire(stack, player)) {
+				return true;
+			}
+		}
+		return PlayerHelper.checkHotbarCurios(player, (p, stack) -> stack.getItem() instanceof IFireProtector protector && protector.canProtectAgainstFire(stack, p));
+	}
+
+	private static void getBagColorsPresent(Player player, Set<DyeColor> bagsPresent) {
+		//perf: walk the vanilla inventory directly instead of wrapping it in a ContainerItemHandler every tick
+		Inventory inv = player.getInventory();
+		for (int i = 0, slots = inv.getContainerSize(); i < slots; i++) {
+			ItemStack stack = inv.getItem(i);
+			if (!stack.isEmpty() && stack.getItem() instanceof AlchemicalBag bag) {
+				bagsPresent.add(bag.color);
+			}
+		}
+	}
+}

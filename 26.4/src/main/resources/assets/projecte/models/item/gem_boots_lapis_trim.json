@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "projecte:item/gem_armor/feet",
+    "layer1": "minecraft:trims/items/boots_trim_lapis",
+    "particle": "projecte:item/gem_armor/feet"
+  }
+}

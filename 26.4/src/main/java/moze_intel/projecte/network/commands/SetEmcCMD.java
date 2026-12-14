@@ -1,0 +1,82 @@
+package moze_intel.projecte.network.commands;
+
+import com.mojang.brigadier.Command;
+import net.minecraft.commands.arguments.LongArgument;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.datafixers.util.Either;
+import moze_intel.projecte.PECore;
+import moze_intel.projecte.PEPermissions;
+import moze_intel.projecte.api.nss.AbstractNSSTag;
+import moze_intel.projecte.api.nss.NSSItem;
+import moze_intel.projecte.config.CustomEMCParser;
+import moze_intel.projecte.emc.EMCMappingHandler;
+import moze_intel.projecte.network.PENetwork;
+import moze_intel.projecte.network.packets.to_client.SyncEmcPKT;
+import moze_intel.projecte.utils.text.PELang;
+import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceOrTagArgument;
+import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+
+public class SetEmcCMD {
+
+	static final DynamicCommandExceptionType ERROR_INVALID_ITEM = new DynamicCommandExceptionType(
+			item -> Component.translatableEscape("argument.item.id.invalid", item)
+	);
+
+	public static LiteralArgumentBuilder<CommandSourceStack> register(CommandBuildContext context) {
+		return Commands.literal("setemc")
+				.requires(PEPermissions.COMMAND_SET_EMC.providerCheck())
+				.then(Commands.argument("emc", LongArgument.longArg(0))
+						.then(Commands.argument("item", ItemArgument.item())
+								.executes(ctx -> {
+									ItemInput itemInput = ItemArgument.getItem(ctx, "item");
+									return setEmc(ctx, NSSItem.createItem(itemInput.createItemStack(1)), LongArgument.getLong(ctx, "emc"));
+								}))
+						.then(Commands.argument("tag", ResourceOrTagArgument.resourceOrTag(Registries.ITEM))
+								.executes(ctx -> {
+									Either<ResourceKey<Item>, TagKey<Item>> result = ResourceOrTagArgument.getResourceOrTag(ctx, "tag", Registries.ITEM).unwrap().mapBoth(ref -> ref.key(), set -> set.key());
+									return setEmc(ctx, result.map(NSSItem::createItem, NSSItem::createTag), LongArgument.getLong(ctx, "emc"));
+								}))
+						.executes(ctx -> setEmc(ctx, RemoveEmcCMD.getHeldStack(ctx), LongArgument.getLong(ctx, "emc"))));
+
+	}
+
+	private static int setEmc(CommandContext<CommandSourceStack> ctx, NSSItem toSet, long emc) {
+		CustomEMCParser.addToFile(toSet, emc);
+		MinecraftServer server = ctx.getSource().getServer();
+		CustomEMCParser.flush(server.registryAccess());
+		remapAndSync(server);
+		ctx.getSource().sendSuccess(() -> PELang.COMMAND_SET_SUCCESS.translate(toSet, emc), true);
+		return Command.SINGLE_SUCCESS;
+	}
+
+	/**
+	 * Recalculates the EMC map in place and pushes it to every connected client, so a /reload is no longer required.
+	 */
+	private static void remapAndSync(MinecraftServer server) {
+		try {
+			AbstractNSSTag.clearCreatedTags();
+			EMCMappingHandler.map(server.getRecipeManager(), server.registryAccess(), server.getResourceManager());
+			SyncEmcPKT packet = SyncEmcPKT.serializeEmcData(server.registryAccess());
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				if (!player.connection.connection.isMemoryConnection()) {
+					PENetwork.sendToPlayer(player, packet);
+				}
+			}
+		} catch (Throwable t) {
+			PECore.LOGGER.error("Failed to recalculate EMC values after /projecte setemc", t);
+		}
+	}
+}
