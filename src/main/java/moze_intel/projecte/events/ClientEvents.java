@@ -23,17 +23,20 @@ public class ClientEvents {
 	public static void register() {
 		ClientEntityEvents.ENTITY_LOAD.register(ClientEvents::onEntityLoad);
 		ClientCommandRegistrationCallback.EVENT.register(ClientEvents::registerClientCommands);
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ClientSyncState.reset());
 		//Player capabilities are held per Player instance, so the leaving client player has to be dropped or the entry leaks
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			if (client.player != null) {
 				CapabilityHelper.invalidatePlayerCapabilities(client.player);
 			}
+			ClientSyncState.reset();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (client.player != null) {
 				//Player ticking used to arrive through TickEvent.PlayerTickEvent on both sides; the client half lives here
 				TickEvents.tickPlayer(client.player);
 			}
+			ClientSyncState.tick(client);
 		});
 	}
 

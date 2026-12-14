@@ -98,6 +98,15 @@ public class PlayerEvents implements ModInitializer {
 	}
 
 	/**
+	 * Full login snapshot, also sent when the client asks for it after vanilla rebuilt its {@code LocalPlayer}.
+	 * The EMC table is included because a client that missed it cannot price any of the learned items.
+	 */
+	public static void fullSync(ServerPlayer player) {
+		PacketHandler.sendFragmentedEmcPacket(player);
+		syncData(player);
+	}
+
+	/**
 	 * Packet offsets (in player ticks) at which the login snapshot is re-sent. Sending it more than once is harmless because the
 	 * client simply re-applies the same knowledge/EMC snapshot, and it removes the race where the client was not ready yet.
 	 */

@@ -23,6 +23,7 @@ import moze_intel.projecte.network.packets.to_client.knowledge.KnowledgeSyncPKT;
 import moze_intel.projecte.network.packets.to_client.knowledge.UpdateTransmutationTargetsPkt;
 import moze_intel.projecte.network.packets.to_server.KeyPressPKT;
 import moze_intel.projecte.network.packets.to_server.LeftClickArchangelPKT;
+import moze_intel.projecte.network.packets.to_server.RequestSyncPKT;
 import moze_intel.projecte.network.packets.to_server.SearchUpdatePKT;
 import moze_intel.projecte.network.packets.to_server.UpdateGemModePKT;
 import net.minecraft.network.FriendlyByteBuf;
@@ -66,6 +67,9 @@ public final class PacketHandler {
 		registerServerToClient(UpdateTransmutationTargetsPkt.class, UpdateTransmutationTargetsPkt::decode);
 		registerServerToClient(UpdateWindowIntPKT.class, UpdateWindowIntPKT::decode);
 		registerServerToClient(UpdateWindowLongPKT.class, UpdateWindowLongPKT::decode);
+		//Append new packet types at the very end: the registration order is the shared wire index, so inserting
+		//earlier would remap every existing packet id on both sides.
+		registerClientToServer(RequestSyncPKT.class, RequestSyncPKT::decode);
 
 		//Fabric has no per-direction channel objects: the server half has to be hooked here so clients see the channel as sendable,
 		//and the client half is hooked from ClientRegistration (it lives in a client-only class).

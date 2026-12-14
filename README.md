@@ -10,7 +10,7 @@
 
 | Minecraft | Mod 版本 | 源码分支 | 下载 |
 |---|---|---|---|
-| 1.20.1 | 1.0.6 | `main` | [v1.0.0](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.0) |
+| 1.20.1 | 1.0.7 | `main` | [v1.0.7](https://github.com/ShiYuemtf/ProjectE-Rebirth/releases/tag/v1.0.7) |
 | 26.3 | 1.0.0 | `26.x` | 同上 |
 | 26.2 | 1.0.0 | `26.x` | 同上 |
 | 26.1.2 | 1.0.0 | `26.x` | 同上 |
@@ -66,7 +66,7 @@ cd ProjectE-Rebirth
 ./gradlew build
 ```
 
-产物在 `build/libs/ProjectE-Rebirth-1.20.1-1.0.6.jar`。
+产物在 `build/libs/ProjectE-Rebirth-1.20.1-1.0.7.jar`。
 
 - 需要 **JDK 17 或 21**（推荐 21）
 - 首次构建需要联网下载 Minecraft、映射与依赖
