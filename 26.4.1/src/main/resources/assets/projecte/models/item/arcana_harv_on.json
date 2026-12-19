@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "projecte:item/rings/arcana_2_on",
+    "particle": "projecte:item/rings/arcana_2_on"
+  }
+}

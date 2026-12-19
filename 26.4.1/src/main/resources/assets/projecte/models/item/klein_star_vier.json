@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "projecte:item/stars/klein_star_4",
+    "particle": "projecte:item/stars/klein_star_4"
+  }
+}
