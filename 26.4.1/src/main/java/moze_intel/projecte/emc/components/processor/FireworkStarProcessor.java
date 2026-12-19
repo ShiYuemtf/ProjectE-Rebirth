@@ -12,7 +12,6 @@ import java.util.function.ToLongFunction;
 import moze_intel.projecte.api.ItemInfo;
 import moze_intel.projecte.api.components.DataComponentProcessor;
 import moze_intel.projecte.api.components.IComponentProcessorHelper;
-import moze_intel.projecte.PECore;
 import moze_intel.projecte.config.PEConfigTranslations;
 import moze_intel.projecte.utils.Constants;
 import net.minecraft.util.Util;
@@ -23,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.component.FireworkExplosion;
@@ -145,7 +143,7 @@ public class FireworkStarProcessor extends PersistentComponentProcessor<Firework
 				FireworkExplosion.Shape.LARGE_BALL, Ingredient.of(Items.FIRE_CHARGE),
 				FireworkExplosion.Shape.BURST, Ingredient.of(Items.FEATHER),
 				FireworkExplosion.Shape.STAR, Ingredient.of(Items.GOLD_NUGGET),
-				FireworkExplosion.Shape.CREEPER, Ingredient.of(PECore.getServer().registryAccess().lookupOrThrow(Registries.ITEM).getOrThrow(ItemTags.SKULLS)));
+				FireworkExplosion.Shape.CREEPER, Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(ItemTags.SKULLS)));
 		for (Map.Entry<FireworkExplosion.Shape, Ingredient> entry : shapeByItem.entrySet()) {
 			FireworkExplosion.Shape shape = entry.getKey();
 			if (shape != FireworkExplosion.Shape.SMALL_BALL) {

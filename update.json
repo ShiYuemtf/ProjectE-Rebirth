@@ -1,13 +1,14 @@
 {
   "homepage": "https://github.com/ShiYuemtf/ProjectE-Rebirth",
-  "latest": "1.0.4",
+  "latest": "1.0.5",
   "26.x": {
+    "1.0.5": "修复连接独立服务器时客户端在同步 EMC 数据时崩溃的问题（FireworkStarProcessor 在客户端访问服务端导致的空指针），26.1.2 / 26.2 / 26.3 / 26.4 / 26.4.1 全部同步修复。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases",
     "1.0.4": "修复按 ESC 暂停后宝石鞋飞出、宝石护腿空中冲刺的问题（移动加成按渲染帧叠加）。26.4 首次发布。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases",
     "1.0.3": "支持 Trinkets Updated，饰品装到胸/手/戒指槽位后道具生效。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases",
     "1.0.2": "修复进入游戏后提示原作者的更新；更新检查改为本项目仓库。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases"
   },
   "promos": {
-    "26.x-latest": "1.0.4",
-    "26.x-recommended": "1.0.4"
+    "26.x-latest": "1.0.5",
+    "26.x-recommended": "1.0.5"
   }
 }
