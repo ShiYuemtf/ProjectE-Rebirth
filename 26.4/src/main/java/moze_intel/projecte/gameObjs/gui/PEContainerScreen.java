@@ -1,11 +1,12 @@
 package moze_intel.projecte.gameObjs.gui;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import java.util.Optional;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotGroup;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import org.jetbrains.annotations.NotNull;
 
 public abstract class PEContainerScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
 
@@ -13,6 +14,24 @@ public abstract class PEContainerScreen<T extends AbstractContainerMenu> extends
 
 	public PEContainerScreen(T container, Inventory invPlayer, Component title, int imageWidth, int imageHeight) {
 		super(container, invPlayer, title, imageWidth, imageHeight);
+	}
+
+	@Override
+	public Optional<GuiEventListener> getChildAt(double x, double y) {
+		//26.4: AbstractContainerScreen registers slot groups as children whose bounding boxes cover the whole
+		//slot area, and the default lookup stops at the first child under the cursor. Check regular widgets
+		//(buttons, text boxes, ...) first so the slot groups cannot shadow them.
+		for (GuiEventListener child : children()) {
+			if (!(child instanceof SlotGroup) && child.isMouseOver(x, y)) {
+				return Optional.of(child);
+			}
+		}
+		for (GuiEventListener child : children()) {
+			if (child instanceof SlotGroup && child.isMouseOver(x, y)) {
+				return Optional.of(child);
+			}
+		}
+		return Optional.empty();
 	}
 
 	@Override
