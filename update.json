@@ -2,6 +2,7 @@
   "homepage": "https://github.com/ShiYuemtf/ProjectE-Rebirth",
   "latest": "1.0.5",
   "26.x": {
+    "1.0.6": "仅 26.4 / 26.4.1：修复转换桌按钮、翻页按钮、搜索框无法点击（26.4 的槽位分组 SlotGroup 抢占了点击）。26.1.2 / 26.2 / 26.3 不受影响，不发布 1.0.6。",
     "1.0.5": "修复连接独立服务器时客户端在同步 EMC 数据时崩溃的问题（FireworkStarProcessor 在客户端访问服务端导致的空指针），26.1.2 / 26.2 / 26.3 / 26.4 / 26.4.1 全部同步修复。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases",
     "1.0.4": "修复按 ESC 暂停后宝石鞋飞出、宝石护腿空中冲刺的问题（移动加成按渲染帧叠加）。26.4 首次发布。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases",
     "1.0.3": "支持 Trinkets Updated，饰品装到胸/手/戒指槽位后道具生效。详见 https://github.com/ShiYuemtf/ProjectE-Rebirth/releases",
